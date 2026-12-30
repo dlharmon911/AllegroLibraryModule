@@ -18,19 +18,19 @@ namespace ALLEGRO
 	export using VERTEX_ELEMENT = typename ALLEGRO_VERTEX_ELEMENT;
 
 #ifdef USE_UNIQUE_PTR
-	export using VERTEX_DECL = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al_destroy_vertex_decl>;
-	export using CONST_VERTEX_DECL = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al::noop_deleter>;
-	export using VERTEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al_destroy_vertex_buffer>;
-	export using CONST_VERTEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al::noop_deleter>;
-	export using INDEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al_destroy_index_buffer>;
-	export using CONST_INDEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al::noop_deleter>;
+	export using VERTEX_DECL = al::ptr_t<ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al_destroy_vertex_decl>;
+	export using CONST_VERTEX_DECL = al::ptr_t<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al::noop_deleter>;
+	export using VERTEX_BUFFER = al::ptr_t<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al_destroy_vertex_buffer>;
+	export using CONST_VERTEX_BUFFER = al::ptr_t<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al::noop_deleter>;
+	export using INDEX_BUFFER = al::ptr_t<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al_destroy_index_buffer>;
+	export using CONST_INDEX_BUFFER = al::ptr_t<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al::noop_deleter>;
 #else
-	export using VERTEX_DECL = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
-	export using CONST_VERTEX_DECL = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
-	export using VERTEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
-	export using CONST_VERTEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
-	export using INDEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
-	export using CONST_INDEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
+	export using VERTEX_DECL = al::ptr_t<ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
+	export using CONST_VERTEX_DECL = al::ptr_t<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
+	export using VERTEX_BUFFER = al::ptr_t<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
+	export using CONST_VERTEX_BUFFER = al::ptr_t<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
+	export using INDEX_BUFFER = al::ptr_t<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
+	export using CONST_INDEX_BUFFER = al::ptr_t<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
 #endif
 
 	export using PRIM_TYPE = typename ALLEGRO_PRIM_TYPE;

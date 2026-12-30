@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using BITMAP_LOCKED_REGION = al::unique_ptr<ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA, al::noop_deleter>;
-	export using CONST_BITMAP_LOCKED_REGION = al::unique_ptr<const ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA, al::noop_deleter>;
+	export using BITMAP_LOCKED_REGION = al::ptr_t<ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA, al::noop_deleter>;
+	export using CONST_BITMAP_LOCKED_REGION = al::ptr_t<const ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA, al::noop_deleter>;
 #else
-	export using BITMAP_LOCKED_REGION = al::unique_ptr<ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA>;
-	export using CONST_BITMAP_LOCKED_REGION = al::unique_ptr<const ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA>;
+	export using BITMAP_LOCKED_REGION = al::ptr_t<ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA>;
+	export using CONST_BITMAP_LOCKED_REGION = al::ptr_t<const ALLEGRO::INTERNAL::BITMAP_LOCKED_REGION_DATA>;
 #endif
 
 

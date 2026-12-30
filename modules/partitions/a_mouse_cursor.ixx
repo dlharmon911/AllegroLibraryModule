@@ -15,11 +15,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using MOUSE_CURSOR = al::unique_ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al_destroy_mouse_cursor>;
-	export using CONST_MOUSE_CURSOR = al::unique_ptr<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al::noop_deleter>;
+	export using MOUSE_CURSOR = al::ptr_t<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al_destroy_mouse_cursor>;
+	export using CONST_MOUSE_CURSOR = al::ptr_t<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al::noop_deleter>;
 #else
-	export using MOUSE_CURSOR = al::unique_ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
-	export using CONST_MOUSE_CURSOR = al::unique_ptr<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
+	export using MOUSE_CURSOR = al::ptr_t<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
+	export using CONST_MOUSE_CURSOR = al::ptr_t<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
 #endif
 
 	export using SYSTEM_MOUSE_CURSOR = ALLEGRO_SYSTEM_MOUSE_CURSOR;

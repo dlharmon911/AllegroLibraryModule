@@ -19,16 +19,18 @@ namespace ALLEGRO
 
 namespace al
 {
-	export struct owning_ptr_tag
-	{
-		bool owning = true;
-	};
-
 	export template <typename T>
 		auto noop_deleter(T*) -> void
 	{
 		// No operation deleter for non-owning pointers
 	}
+
+#ifdef USE_UNIQUE_PTR
+
+	export struct owning_ptr_tag
+	{
+		bool owning = true;
+	};
 
 	export template <typename T, void (*DestroyFn)(T*)>
 	struct object_deleter : owning_ptr_tag
@@ -42,15 +44,13 @@ namespace al
 		}
 	};
 
-#ifdef USE_UNIQUE_PTR
-
 	export template <typename T, void (*DestroyFn)(T*)>
-	using unique_ptr = std::unique_ptr<T, object_deleter<T, DestroyFn>>;
+	using ptr_t = std::unique_ptr<T, object_deleter<T, DestroyFn>>;
 
 #else
 
 	export template <typename T>
-	using unique_ptr = std::shared_ptr<T>;
+	using ptr_t = std::shared_ptr<T>;
 
 #endif
 

@@ -18,11 +18,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using USTRING = al::unique_ptr<ALLEGRO::INTERNAL::USTRING_DATA, al_ustr_free>;
-	export using CONST_USTRING = al::unique_ptr<const ALLEGRO::INTERNAL::USTRING_DATA, al::noop_deleter>;
+	export using USTRING = al::ptr_t<ALLEGRO::INTERNAL::USTRING_DATA, al_ustr_free>;
+	export using CONST_USTRING = al::ptr_t<const ALLEGRO::INTERNAL::USTRING_DATA, al::noop_deleter>;
 #else
-	export using USTRING = al::unique_ptr < ALLEGRO::INTERNAL::USTRING_DATA>;
-	export using CONST_USTRING = al::unique_ptr<const ALLEGRO::INTERNAL::USTRING_DATA>;
+	export using USTRING = al::ptr_t < ALLEGRO::INTERNAL::USTRING_DATA>;
+	export using CONST_USTRING = al::ptr_t<const ALLEGRO::INTERNAL::USTRING_DATA>;
 #endif
 }
 

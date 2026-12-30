@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using PATH = al::unique_ptr<ALLEGRO::INTERNAL::PATH_DATA, al_destroy_path>;
-	export using CONST_PATH = al::unique_ptr<const ALLEGRO::INTERNAL::PATH_DATA, al::noop_deleter>;
+	export using PATH = al::ptr_t<ALLEGRO::INTERNAL::PATH_DATA, al_destroy_path>;
+	export using CONST_PATH = al::ptr_t<const ALLEGRO::INTERNAL::PATH_DATA, al::noop_deleter>;
 #else
-	export using PATH = al::unique_ptr<ALLEGRO::INTERNAL::PATH_DATA>;
-	export using CONST_PATH = al::unique_ptr < const ALLEGRO::INTERNAL::PATH_DATA>;
+	export using PATH = al::ptr_t<ALLEGRO::INTERNAL::PATH_DATA>;
+	export using CONST_PATH = al::ptr_t < const ALLEGRO::INTERNAL::PATH_DATA>;
 #endif
 
 	export inline constexpr char NATIVE_PATH_SEP = ALLEGRO_NATIVE_PATH_SEP;

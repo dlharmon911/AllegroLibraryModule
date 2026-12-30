@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using CONFIG = al::unique_ptr<ALLEGRO::INTERNAL::CONFIG_DATA, al_destroy_config>;
-	export using CONST_CONFIG = al::unique_ptr<const ALLEGRO::INTERNAL::CONFIG_DATA, al::noop_deleter>;
+	export using CONFIG = al::ptr_t<ALLEGRO::INTERNAL::CONFIG_DATA, al_destroy_config>;
+	export using CONST_CONFIG = al::ptr_t<const ALLEGRO::INTERNAL::CONFIG_DATA, al::noop_deleter>;
 #else
-	export using CONFIG = al::unique_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>;
-	export using CONST_CONFIG = al::unique_ptr<const ALLEGRO::INTERNAL::CONFIG_DATA>;
+	export using CONFIG = al::ptr_t<ALLEGRO::INTERNAL::CONFIG_DATA>;
+	export using CONST_CONFIG = al::ptr_t<const ALLEGRO::INTERNAL::CONFIG_DATA>;
 #endif
 	export using CONFIG_SECTION = typename ALLEGRO_CONFIG_SECTION;
 	export using CONFIG_ENTRY = typename ALLEGRO_CONFIG_ENTRY;

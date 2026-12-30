@@ -12,11 +12,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using FONT = al::unique_ptr<ALLEGRO::INTERNAL::FONT_DATA, al_destroy_font>;
-	export using CONST_FONT = al::unique_ptr<const ALLEGRO::INTERNAL::FONT_DATA, al::noop_deleter>;
+	export using FONT = al::ptr_t<ALLEGRO::INTERNAL::FONT_DATA, al_destroy_font>;
+	export using CONST_FONT = al::ptr_t<const ALLEGRO::INTERNAL::FONT_DATA, al::noop_deleter>;
 #else
-	export using FONT = std::shared_ptr<ALLEGRO::INTERNAL::FONT_DATA>;
-	export using CONST_FONT = std::shared_ptr<const ALLEGRO::INTERNAL::FONT_DATA>;
+	export using FONT = al::ptr_t<ALLEGRO::INTERNAL::FONT_DATA>;
+	export using CONST_FONT = al::ptr_t<const ALLEGRO::INTERNAL::FONT_DATA>;
 #endif
 
 

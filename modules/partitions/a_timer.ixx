@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using TIMER = al::unique_ptr<ALLEGRO::INTERNAL::TIMER_DATA, al_destroy_timer>;
-	export using CONST_TIMER = al::unique_ptr<const ALLEGRO::INTERNAL::TIMER_DATA, al::noop_deleter>;
+	export using TIMER = al::ptr_t<ALLEGRO::INTERNAL::TIMER_DATA, al_destroy_timer>;
+	export using CONST_TIMER = al::ptr_t<const ALLEGRO::INTERNAL::TIMER_DATA, al::noop_deleter>;
 #else
-	export using TIMER = al::unique_ptr<ALLEGRO::INTERNAL::TIMER_DATA>;
-	export using CONST_TIMER = al::unique_ptr<const ALLEGRO::INTERNAL::TIMER_DATA>;
+	export using TIMER = al::ptr_t<ALLEGRO::INTERNAL::TIMER_DATA>;
+	export using CONST_TIMER = al::ptr_t<const ALLEGRO::INTERNAL::TIMER_DATA>;
 #endif
 
 }

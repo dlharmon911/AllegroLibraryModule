@@ -19,11 +19,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using DISPLAY_MODE = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al_destroy_display_mode>;
-	export using CONST_DISPLAY_MODE = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al::noop_deleter>;
+	export using DISPLAY_MODE = al::ptr_t<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al_destroy_display_mode>;
+	export using CONST_DISPLAY_MODE = al::ptr_t<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al::noop_deleter>;
 #else
-	export using DISPLAY_MODE = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
-	export using CONST_DISPLAY_MODE = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+	export using DISPLAY_MODE = al::ptr_t<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+	export using CONST_DISPLAY_MODE = al::ptr_t<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
 #endif
 }
 

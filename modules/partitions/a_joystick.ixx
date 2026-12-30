@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using JOYSTICK = al::unique_ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA, al_release_joystick>;
-	export using CONST_JOYSTICK = al::unique_ptr<const ALLEGRO::INTERNAL::JOYSTICK_DATA, al::noop_deleter>;
+	export using JOYSTICK = al::ptr_t<ALLEGRO::INTERNAL::JOYSTICK_DATA, al_release_joystick>;
+	export using CONST_JOYSTICK = al::ptr_t<const ALLEGRO::INTERNAL::JOYSTICK_DATA, al::noop_deleter>;
 #else
-	export using JOYSTICK = al::unique_ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA>;
-	export using CONST_JOYSTICK = al::unique_ptr<const ALLEGRO::INTERNAL::JOYSTICK_DATA>;
+	export using JOYSTICK = al::ptr_t<ALLEGRO::INTERNAL::JOYSTICK_DATA>;
+	export using CONST_JOYSTICK = al::ptr_t<const ALLEGRO::INTERNAL::JOYSTICK_DATA>;
 #endif
 
 

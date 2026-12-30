@@ -18,8 +18,8 @@ namespace ALLEGRO
 		export using HAPTIC_DATA = typename ALLEGRO_HAPTIC;
 	}
 
-	export using HAPTIC = al::unique_ptr<ALLEGRO::INTERNAL::HAPTIC_DATA>;
-	export using CONST_HAPTIC = al::unique_ptr<const ALLEGRO::INTERNAL::HAPTIC_DATA>;
+	export using HAPTIC = al::ptr_t<ALLEGRO::INTERNAL::HAPTIC_DATA>;
+	export using CONST_HAPTIC = al::ptr_t<const ALLEGRO::INTERNAL::HAPTIC_DATA>;
 
 	export constexpr std::int32_t HAPTIC_RUMBLE{ ALLEGRO_HAPTIC_RUMBLE };
 	export constexpr std::int32_t HAPTIC_PERIODIC{ ALLEGRO_HAPTIC_PERIODIC };

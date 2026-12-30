@@ -16,11 +16,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using DISPLAY = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_DATA, al_destroy_display>;
-	export using CONST_DISPLAY = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_DATA, al::noop_deleter>;
+	export using DISPLAY = al::ptr_t<ALLEGRO::INTERNAL::DISPLAY_DATA, al_destroy_display>;
+	export using CONST_DISPLAY = al::ptr_t<const ALLEGRO::INTERNAL::DISPLAY_DATA, al::noop_deleter>;
 #else
-	export using DISPLAY = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_DATA>;
-	export using CONST_DISPLAY = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_DATA>;
+	export using DISPLAY = al::ptr_t<ALLEGRO::INTERNAL::DISPLAY_DATA>;
+	export using CONST_DISPLAY = al::ptr_t<const ALLEGRO::INTERNAL::DISPLAY_DATA>;
 #endif
 
 	export constexpr std::int32_t DISPLAY_FLAG_WINDOWED{ ALLEGRO_WINDOWED };

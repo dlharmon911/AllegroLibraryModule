@@ -22,11 +22,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using FILE = al::unique_ptr<ALLEGRO::INTERNAL::FILE_DATA, al_destroy_file>;
-	export using CONST_FILE = al::unique_ptr<const ALLEGRO::INTERNAL::FILE_DATA, al::noop_deleter>;
+	export using FILE = al::ptr_t<ALLEGRO::INTERNAL::FILE_DATA, al_destroy_file>;
+	export using CONST_FILE = al::ptr_t<const ALLEGRO::INTERNAL::FILE_DATA, al::noop_deleter>;
 #else
-	export using FILE = al::unique_ptr<ALLEGRO::INTERNAL::FILE_DATA>;
-	export using CONST_FILE = al::unique_ptr<const ALLEGRO::INTERNAL::FILE_DATA>;
+	export using FILE = al::ptr_t<ALLEGRO::INTERNAL::FILE_DATA>;
+	export using CONST_FILE = al::ptr_t<const ALLEGRO::INTERNAL::FILE_DATA>;
 #endif
 
 	export using FILE_INTERFACE = typename ALLEGRO_FILE_INTERFACE;

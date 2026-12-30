@@ -18,15 +18,15 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using FS_ENTRY = al::unique_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA, al_destroy_fs_entry>;
-	export using CONST_FS_ENTRY = al::unique_ptr<const ALLEGRO::INTERNAL::FS_ENTRY_DATA, al::noop_deleter>;
-	export using FS_INTERFACE = al::unique_ptr<ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
-	export using CONST_FS_INTERFACE = al::unique_ptr<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
+	export using FS_ENTRY = al::ptr_t<ALLEGRO::INTERNAL::FS_ENTRY_DATA, al_destroy_fs_entry>;
+	export using CONST_FS_ENTRY = al::ptr_t<const ALLEGRO::INTERNAL::FS_ENTRY_DATA, al::noop_deleter>;
+	export using FS_INTERFACE = al::ptr_t<ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
+	export using CONST_FS_INTERFACE = al::ptr_t<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
 #else
-	export using FS_ENTRY = al::unique_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
-	export using CONST_FS_ENTRY = al::unique_ptr<const ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
-	export using FS_INTERFACE = al::unique_ptr<ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
-	export using CONST_FS_INTERFACE = al::unique_ptr<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
+	export using FS_ENTRY = al::ptr_t<ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
+	export using CONST_FS_ENTRY = al::ptr_t<const ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
+	export using FS_INTERFACE = al::ptr_t<ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
+	export using CONST_FS_INTERFACE = al::ptr_t<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
 #endif
 
 	export using FILE_MODE = typename ALLEGRO_FILE_MODE;

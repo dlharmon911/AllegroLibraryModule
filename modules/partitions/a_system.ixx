@@ -18,9 +18,9 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using SYSTEM = al::unique_ptr<ALLEGRO::INTERNAL::SYSTEM_DATA, al::noop_deleter>;
+	export using SYSTEM = al::ptr_t<ALLEGRO::INTERNAL::SYSTEM_DATA, al::noop_deleter>;
 #else
-	export using SYSTEM = al::unique_ptr<ALLEGRO::INTERNAL::SYSTEM_DATA>;
+	export using SYSTEM = al::ptr_t<ALLEGRO::INTERNAL::SYSTEM_DATA>;
 #endif
 
 	export constexpr std::int32_t SYSTEM_ID_UNKNOWN{ ALLEGRO_SYSTEM_ID_UNKNOWN };

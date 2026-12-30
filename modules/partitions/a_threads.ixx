@@ -16,19 +16,19 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using THREAD = al::unique_ptr<ALLEGRO::INTERNAL::THREAD_DATA, al_destroy_thread>;
-	export using CONST_THREAD = al::unique_ptr<const ALLEGRO::INTERNAL::THREAD_DATA, al::noop_deleter>;
-	export using MUTEX = al::unique_ptr<ALLEGRO::INTERNAL::MUTEX_DATA, al_destroy_mutex>;
-	export using CONST_MUTEX = al::unique_ptr<const ALLEGRO::INTERNAL::MUTEX_DATA, al::noop_deleter>;
-	export using COND = al::unique_ptr<ALLEGRO::INTERNAL::COND_DATA, al_destroy_cond>;
-	export using CONST_COND = al::unique_ptr<const ALLEGRO::INTERNAL::COND_DATA, al::noop_deleter>;
+	export using THREAD = al::ptr_t<ALLEGRO::INTERNAL::THREAD_DATA, al_destroy_thread>;
+	export using CONST_THREAD = al::ptr_t<const ALLEGRO::INTERNAL::THREAD_DATA, al::noop_deleter>;
+	export using MUTEX = al::ptr_t<ALLEGRO::INTERNAL::MUTEX_DATA, al_destroy_mutex>;
+	export using CONST_MUTEX = al::ptr_t<const ALLEGRO::INTERNAL::MUTEX_DATA, al::noop_deleter>;
+	export using COND = al::ptr_t<ALLEGRO::INTERNAL::COND_DATA, al_destroy_cond>;
+	export using CONST_COND = al::ptr_t<const ALLEGRO::INTERNAL::COND_DATA, al::noop_deleter>;
 #else
-	export using THREAD = al::unique_ptr<ALLEGRO::INTERNAL::THREAD_DATA>;
-	export using CONST_THREAD = al::unique_ptr<const ALLEGRO::INTERNAL::THREAD_DATA>;
-	export using MUTEX = al::unique_ptr<ALLEGRO::INTERNAL::MUTEX_DATA>;
-	export using CONST_MUTEX = al::unique_ptr<const ALLEGRO::INTERNAL::MUTEX_DATA>;
-	export using COND = al::unique_ptr<ALLEGRO::INTERNAL::COND_DATA>;
-	export using CONST_COND = al::unique_ptr<const ALLEGRO::INTERNAL::COND_DATA>;
+	export using THREAD = al::ptr_t<ALLEGRO::INTERNAL::THREAD_DATA>;
+	export using CONST_THREAD = al::ptr_t<const ALLEGRO::INTERNAL::THREAD_DATA>;
+	export using MUTEX = al::ptr_t<ALLEGRO::INTERNAL::MUTEX_DATA>;
+	export using CONST_MUTEX = al::ptr_t<const ALLEGRO::INTERNAL::MUTEX_DATA>;
+	export using COND = al::ptr_t<ALLEGRO::INTERNAL::COND_DATA>;
+	export using CONST_COND = al::ptr_t<const ALLEGRO::INTERNAL::COND_DATA>;
 #endif
 }
 

@@ -39,11 +39,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using VIDEO = al::unique_ptr<ALLEGRO::INTERNAL::VIDEO_DATA, al_close_video>;
-	export using CONST_VIDEO = al::unique_ptr<const ALLEGRO::INTERNAL::VIDEO_DATA, al::noop_deleter>;
+	export using VIDEO = al::ptr_t<ALLEGRO::INTERNAL::VIDEO_DATA, al_close_video>;
+	export using CONST_VIDEO = al::ptr_t<const ALLEGRO::INTERNAL::VIDEO_DATA, al::noop_deleter>;
 #else
-	export using VIDEO = al::unique_ptr<ALLEGRO::INTERNAL::VIDEO_DATA>;
-	export using CONST_VIDEO = al::unique_ptr < const ALLEGRO::INTERNAL::VIDEO_DATA>;
+	export using VIDEO = al::ptr_t<ALLEGRO::INTERNAL::VIDEO_DATA>;
+	export using CONST_VIDEO = al::ptr_t < const ALLEGRO::INTERNAL::VIDEO_DATA>;
 #endif
 
 	export using VIDEO_POSITION_TYPE = typename ALLEGRO_VIDEO_POSITION_TYPE;

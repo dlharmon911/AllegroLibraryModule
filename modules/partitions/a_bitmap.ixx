@@ -14,11 +14,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using BITMAP = al::unique_ptr<ALLEGRO_BITMAP, al_destroy_bitmap>;
-	export using CONST_BITMAP = al::unique_ptr<const ALLEGRO_BITMAP, al::noop_deleter>;
+	export using BITMAP = al::ptr_t<ALLEGRO_BITMAP, al_destroy_bitmap>;
+	export using CONST_BITMAP = al::ptr_t<const ALLEGRO_BITMAP, al::noop_deleter>;
 #else
-	export using BITMAP = std::shared_ptr<ALLEGRO_BITMAP>;
-	export using CONST_BITMAP = std::shared_ptr<const ALLEGRO_BITMAP>;
+	export using BITMAP = al::ptr_t<ALLEGRO_BITMAP>;
+	export using CONST_BITMAP = al::ptr_t<const ALLEGRO_BITMAP>;
 #endif
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)

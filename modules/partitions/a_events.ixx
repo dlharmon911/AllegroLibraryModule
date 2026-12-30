@@ -17,15 +17,15 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using EVENT_QUEUE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al_destroy_event_queue>;
-	export using CONST_EVENT_QUEUE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al::noop_deleter>;
-	export using EVENT_SOURCE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
-	export using CONST_EVENT_SOURCE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
+	export using EVENT_QUEUE = al::ptr_t<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al_destroy_event_queue>;
+	export using CONST_EVENT_QUEUE = al::ptr_t<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al::noop_deleter>;
+	export using EVENT_SOURCE = al::ptr_t<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
+	export using CONST_EVENT_SOURCE = al::ptr_t<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
 #else
-	export using EVENT_QUEUE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
-	export using CONST_EVENT_QUEUE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
-	export using EVENT_SOURCE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
-	export using CONST_EVENT_SOURCE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
+	export using EVENT_QUEUE = al::ptr_t<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
+	export using CONST_EVENT_QUEUE = al::ptr_t<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
+	export using EVENT_SOURCE = al::ptr_t<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
+	export using CONST_EVENT_SOURCE = al::ptr_t<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
 #endif
 
 

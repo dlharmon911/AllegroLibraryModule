@@ -29,36 +29,36 @@ namespace ALLEGRO
 	export using SAMPLE_ID = typename ALLEGRO_SAMPLE_ID;
 
 #ifdef USE_UNIQUE_PTR
-	export using SAMPLE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA, al_destroy_sample>;
-	export using CONST_SAMPLE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_DATA, al::noop_deleter>;
-	export using SAMPLE_INSTANCE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al_destroy_sample_instance>;
-	export using CONST_SAMPLE_INSTANCE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al::noop_deleter>;
-	export using AUDIO_STREAM = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al_destroy_audio_stream>;
-	export using CONST_AUDIO_STREAM = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al::noop_deleter>;
-	export using MIXER = al::unique_ptr<ALLEGRO::INTERNAL::MIXER_DATA, al_destroy_mixer>;
-	export using CONST_MIXER = al::unique_ptr<const ALLEGRO::INTERNAL::MIXER_DATA, al::noop_deleter>;
-	export using VOICE = al::unique_ptr<ALLEGRO::INTERNAL::VOICE_DATA, al_destroy_voice>;
-	export using CONST_VOICE = al::unique_ptr<const ALLEGRO::INTERNAL::VOICE_DATA, al::noop_deleter>;
-	export using AUDIO_DEVICE = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
-	export using CONST_AUDIO_DEVICE = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
+	export using SAMPLE = al::ptr_t<ALLEGRO::INTERNAL::SAMPLE_DATA, al_destroy_sample>;
+	export using CONST_SAMPLE = al::ptr_t<const ALLEGRO::INTERNAL::SAMPLE_DATA, al::noop_deleter>;
+	export using SAMPLE_INSTANCE = al::ptr_t<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al_destroy_sample_instance>;
+	export using CONST_SAMPLE_INSTANCE = al::ptr_t<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al::noop_deleter>;
+	export using AUDIO_STREAM = al::ptr_t<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al_destroy_audio_stream>;
+	export using CONST_AUDIO_STREAM = al::ptr_t<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al::noop_deleter>;
+	export using MIXER = al::ptr_t<ALLEGRO::INTERNAL::MIXER_DATA, al_destroy_mixer>;
+	export using CONST_MIXER = al::ptr_t<const ALLEGRO::INTERNAL::MIXER_DATA, al::noop_deleter>;
+	export using VOICE = al::ptr_t<ALLEGRO::INTERNAL::VOICE_DATA, al_destroy_voice>;
+	export using CONST_VOICE = al::ptr_t<const ALLEGRO::INTERNAL::VOICE_DATA, al::noop_deleter>;
+	export using AUDIO_DEVICE = al::ptr_t<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
+	export using CONST_AUDIO_DEVICE = al::ptr_t<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
 #else
-	export using SAMPLE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>;
-	export using CONST_SAMPLE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_DATA>;
-	export using SAMPLE_INSTANCE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
-	export using CONST_SAMPLE_INSTANCE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
-	export using AUDIO_STREAM = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
-	export using CONST_AUDIO_STREAM = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
-	export using MIXER = al::unique_ptr<ALLEGRO::INTERNAL::MIXER_DATA>;
-	export using CONST_MIXER = al::unique_ptr<const ALLEGRO::INTERNAL::MIXER_DATA>;
-	export using VOICE = al::unique_ptr<ALLEGRO::INTERNAL::VOICE_DATA>;
-	export using CONST_VOICE = al::unique_ptr<const ALLEGRO::INTERNAL::VOICE_DATA>;
-	export using AUDIO_DEVICE = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
-	export using CONST_AUDIO_DEVICE = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
+	export using SAMPLE = al::ptr_t<ALLEGRO::INTERNAL::SAMPLE_DATA>;
+	export using CONST_SAMPLE = al::ptr_t<const ALLEGRO::INTERNAL::SAMPLE_DATA>;
+	export using SAMPLE_INSTANCE = al::ptr_t<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
+	export using CONST_SAMPLE_INSTANCE = al::ptr_t<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
+	export using AUDIO_STREAM = al::ptr_t<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
+	export using CONST_AUDIO_STREAM = al::ptr_t<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
+	export using MIXER = al::ptr_t<ALLEGRO::INTERNAL::MIXER_DATA>;
+	export using CONST_MIXER = al::ptr_t<const ALLEGRO::INTERNAL::MIXER_DATA>;
+	export using VOICE = al::ptr_t<ALLEGRO::INTERNAL::VOICE_DATA>;
+	export using CONST_VOICE = al::ptr_t<const ALLEGRO::INTERNAL::VOICE_DATA>;
+	export using AUDIO_DEVICE = al::ptr_t<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
+	export using CONST_AUDIO_DEVICE = al::ptr_t<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
 #endif
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_KCM_AUDIO_SRC)
-	export using AUDIO_RECORDER = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder>;
-	export using CONST_AUDIO_RECORDER = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder	>;
+	export using AUDIO_RECORDER = al::ptr_t<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder>;
+	export using CONST_AUDIO_RECORDER = al::ptr_t<const ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder	>;
 	export using AUDIO_RECORDER_EVENT = ALLEGRO_AUDIO_RECORDER_EVENT;
 #endif
 

@@ -24,7 +24,7 @@ namespace ALLEGRO
 		do_assert(x);
 	}
 
-	export template<typename T> inline auto ASSERT(const std::shared_ptr<T>& x) -> void
+	export template<typename T> inline auto ASSERT(const al::ptr_t<T>& x) -> void
 	{
 		do_assert(static_cast<bool>(x));
 	}

@@ -15,11 +15,11 @@ namespace ALLEGRO
 	}
 
 #ifdef USE_UNIQUE_PTR
-	export using SHADER = al::unique_ptr<ALLEGRO::INTERNAL::SHADER_DATA, al_destroy_shader>;
-	export using CONST_SHADER = al::unique_ptr<const ALLEGRO::INTERNAL::SHADER_DATA, al::noop_deleter>;
+	export using SHADER = al::ptr_t<ALLEGRO::INTERNAL::SHADER_DATA, al_destroy_shader>;
+	export using CONST_SHADER = al::ptr_t<const ALLEGRO::INTERNAL::SHADER_DATA, al::noop_deleter>;
 #else
-	export using SHADER = al::unique_ptr < ALLEGRO::INTERNAL::SHADER_DATA>;
-	export using CONST_SHADER = al::unique_ptr < const ALLEGRO::INTERNAL::SHADER_DATA>;
+	export using SHADER = al::ptr_t < ALLEGRO::INTERNAL::SHADER_DATA>;
+	export using CONST_SHADER = al::ptr_t < const ALLEGRO::INTERNAL::SHADER_DATA>;
 #endif
 
 	export inline const char* SHADER_VAR_COLOR{ (const char*)ALLEGRO_SHADER_VAR_COLOR };
