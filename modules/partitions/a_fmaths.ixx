@@ -26,22 +26,22 @@ namespace al
 		return al_fixsqrt(x);
 	}
 
-	export inline auto itofix(int32_t x) -> fixed_t
+	export inline auto itofix(std::int32_t x) -> fixed_t
 	{
 		return al_itofix(x);
 	}
 
-	export inline auto fixtoi(fixed_t x) -> int32_t
+	export inline auto fixtoi(fixed_t x) -> std::int32_t
 	{
 		return al_fixtoi(x);
 	}
 
-	export inline auto fixfloor(fixed_t x) -> int32_t
+	export inline auto fixfloor(fixed_t x) -> std::int32_t
 	{
 		return al_fixfloor(x);
 	}
 
-	export inline auto fixceil(fixed_t x) -> int32_t
+	export inline auto fixceil(fixed_t x) -> std::int32_t
 	{
 		return al_fixceil(x);
 	}

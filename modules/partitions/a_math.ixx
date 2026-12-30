@@ -5,9 +5,9 @@ import std;
 
 namespace ALLEGRO
 {
-	export constexpr double PI = static_cast<double>(ALLEGRO_PI);
-	export constexpr double PI_HALF = static_cast<double>(ALLEGRO_PI) * 0.5;
-	export constexpr double PI_DOUBLE = static_cast<double>(ALLEGRO_PI) * 2.0;
+	export constexpr double PI{ static_cast<double>(ALLEGRO_PI) };
+	export constexpr double PI_HALF{ static_cast<double>(ALLEGRO_PI) * 0.5 };
+	export constexpr double PI_DOUBLE{ static_cast<double>(ALLEGRO_PI) * 2.0 };
 
 	namespace INTERNAL
 	{

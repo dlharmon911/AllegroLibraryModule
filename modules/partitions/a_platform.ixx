@@ -17,30 +17,30 @@ module;
 #endif //!ALLEGRO_UNIX
 
 #ifdef ALLEGRO_BIG_ENDIAN
-#define IS_BIG_ENDIAN 1
-#define IS_LITTLE_ENDIAN 0
+#define IS_BIG_ENDIAN  (static_cast<std::int32_t>(1))
+#define IS_LITTLE_ENDIAN  (static_cast<std::int32_t>(0))
 #else
-#define IS_BIG_ENDIAN ((int32_t)0)
-#define IS_LITTLE_ENDIAN  ((int32_t)1)
+#define IS_BIG_ENDIAN (static_cast<std::int32_t>(0))
+#define IS_LITTLE_ENDIAN  (static_cast<std::int32_t>(1))
 #endif
 
 
 export module allegro:platform;
 
 import std;
-import :base;
+import :common;
 import :bitmap;
 import :display;
 
 namespace ALLEGRO
 {
-	export constexpr int32_t LITTLE_ENDIAN{ IS_LITTLE_ENDIAN };
-	export constexpr int32_t BIG_ENDIAN{ IS_BIG_ENDIAN };
+	export constexpr std::int32_t LITTLE_ENDIAN{ IS_LITTLE_ENDIAN };
+	export constexpr std::int32_t BIG_ENDIAN{ IS_BIG_ENDIAN };
 
-	export constexpr int32_t PLATFORM_WINDOWS{ 0 };
-	export constexpr int32_t PLATFORM_ANDROID{ 1 };
-	export constexpr int32_t PLATFORM_IPHONE{ 2 };
-	export constexpr int32_t PLATFORM_X11{ 3 };
+	export constexpr std::int32_t PLATFORM_WINDOWS{ 0 };
+	export constexpr std::int32_t PLATFORM_ANDROID{ 1 };
+	export constexpr std::int32_t PLATFORM_IPHONE{ 2 };
+	export constexpr std::int32_t PLATFORM_X11{ 3 };
 
 #ifdef ALLEGRO_WINDOWS
 	// Define a user data type for callbacks (can be customized)
@@ -51,16 +51,16 @@ namespace ALLEGRO
 #endif
 
 #ifdef ALLEGRO_IPHONE
-	export constexpr int32_t IPHONE_STATUSBAR_ORIENTATION_PORTRAIT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_PORTRAIT };
-	export constexpr int32_t IPHONE_STATUSBAR_ORIENTATION_PORTRAIT_UPSIDE_DOWN{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_PORTRAIT_UPSIDE_DOWN };
-	export constexpr int32_t IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_RIGHT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_RIGHT };
-	export constexpr int32_t IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_LEFT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_LEFT };
+	export constexpr std::int32_t IPHONE_STATUSBAR_ORIENTATION_PORTRAIT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_PORTRAIT };
+	export constexpr std::int32_t IPHONE_STATUSBAR_ORIENTATION_PORTRAIT_UPSIDE_DOWN{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_PORTRAIT_UPSIDE_DOWN };
+	export constexpr std::int32_t IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_RIGHT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_RIGHT };
+	export constexpr std::int32_t IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_LEFT{ ALLEGRO_IPHONE_STATUSBAR_ORIENTATION_LANDSCAPE_LEFT };
 #endif //!ALLEGRO_IPHONE
 }
 
 namespace al
 {
-	export auto get_platform_endianness() -> int32_t
+	export auto get_platform_endianness() -> std::int32_t
 	{
 #ifdef ALLEGRO_LITTLE_ENDIAN
 		return ALLEGRO::LITTLE_ENDIAN;
@@ -69,7 +69,7 @@ namespace al
 #endif
 	}
 
-	export inline auto get_platform_type() -> int32_t
+	export inline auto get_platform_type() -> std::int32_t
 	{
 #ifdef ALLEGRO_WINDOWS
 		return ALLEGRO::PLATFORM_WINDOWS;
@@ -90,23 +90,23 @@ namespace al
 	{
 		export inline auto get_window_handle(ALLEGRO::DISPLAY& display) -> HWND
 		{
-			return al_get_win_window_handle(static_cast<ALLEGRO::INTERNAL::DISPLAY_DATA_PTR>(display.get()));
+			return al_get_win_window_handle(display.get());
 		}
 
 		// Template to allow custom user data types, defaulting to WindowCallbackUserData
-		export template<typename UserDataT = ALLEGRO::WINDOWCALLBACKUSERDATA> inline auto add_window_callback(ALLEGRO::DISPLAY& display, const std::function<bool(ALLEGRO::INTERNAL::DISPLAY_DATA_PTR, UINT, WPARAM, LPARAM, LRESULT*, UserDataT*)>& callback, UserDataT* userdata) -> bool
+		export template<typename UserDataT = ALLEGRO::WINDOWCALLBACKUSERDATA> inline auto add_window_callback(ALLEGRO::DISPLAY& display, const std::function<bool(ALLEGRO::INTERNAL::DISPLAY_DATA*, UINT, WPARAM, LPARAM, LRESULT*, UserDataT*)>& callback, UserDataT* userdata) -> bool
 		{
 			// For legacy API, extract function pointer if possible
-			using RawCallback = bool(*)(ALLEGRO::INTERNAL::DISPLAY_DATA_PTR, UINT, WPARAM, LPARAM, LRESULT*, void*);
+			using RawCallback = bool(*)(ALLEGRO::INTERNAL::DISPLAY_DATA*, UINT, WPARAM, LPARAM, LRESULT*, void*);
 			RawCallback raw_cb = callback.template target<RawCallback>() ? *callback.template target<RawCallback>() : nullptr;
-			return al_win_add_window_callback(static_cast<ALLEGRO::INTERNAL::DISPLAY_DATA_PTR>(display.get()), raw_cb, static_cast<void*>(userdata));
+			return al_win_add_window_callback(display.get(), raw_cb, static_cast<void*>(userdata));
 		}
 
-		export template<typename UserDataT = ALLEGRO::WINDOWCALLBACKUSERDATA> inline auto remove_window_callback(ALLEGRO::DISPLAY& display, const std::function<bool(ALLEGRO::INTERNAL::DISPLAY_DATA_PTR, UINT, WPARAM, LPARAM, LRESULT*, UserDataT*)>& callback, UserDataT* userdata) -> bool
+		export template<typename UserDataT = ALLEGRO::WINDOWCALLBACKUSERDATA> inline auto remove_window_callback(ALLEGRO::DISPLAY& display, const std::function<bool(ALLEGRO::INTERNAL::DISPLAY_DATA*, UINT, WPARAM, LPARAM, LRESULT*, UserDataT*)>& callback, UserDataT* userdata) -> bool
 		{
-			using RawCallback = bool(*)(ALLEGRO::INTERNAL::DISPLAY_DATA_PTR, UINT, WPARAM, LPARAM, LRESULT*, void*);
+			using RawCallback = bool(*)(ALLEGRO::INTERNAL::DISPLAY_DATA*, UINT, WPARAM, LPARAM, LRESULT*, void*);
 			RawCallback raw_cb = callback.template target<RawCallback>() ? *callback.template target<RawCallback>() : nullptr;
-			return al_win_remove_window_callback(static_cast<ALLEGRO::INTERNAL::DISPLAY_DATA_PTR>(display.get()), raw_cb, static_cast<void*>(userdata));
+			return al_win_remove_window_callback(display.get(), raw_cb, static_cast<void*>(userdata));
 		}
 	}
 
@@ -152,7 +152,7 @@ namespace al
 #ifdef ALLEGRO_IPHONE
 	namespace iphone
 	{
-		export inline auto set_statusbar_orientation(int32_t orientation) -> void
+		export inline auto set_statusbar_orientation(std::int32_t orientation) -> void
 		{
 			al_iphone_set_statusbar_orientation(orientation);
 		}
@@ -180,7 +180,7 @@ namespace al
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)
 		export inline auto set_initial_icon(ALLEGRO::BITMAP& bitmap) -> bool
 		{
-			return al_x_set_initial_icon(static_cast<ALLEGRO::INTERNAL::BITMAP_DATA_PTR>(bitmap.get()));
+			return al_x_set_initial_icon(bitmap.get());
 		}
 #endif
 	}

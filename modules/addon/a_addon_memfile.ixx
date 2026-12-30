@@ -1,21 +1,21 @@
 export module allegro.memfile_addon;
 
 import <allegro5/allegro_memfile.h>;
-import std;
 import allegro;
+import std;
 
 namespace al
 {
 	namespace memfile_addon
 	{
-		export inline auto get_version() -> uint32_t
+		export inline auto get_version() -> std::uint32_t
 		{
 			return al_get_allegro_memfile_version();
 		}
 	}
 
-	export inline auto fopen(void* data, int64_t size, const char* mode) -> ALLEGRO::FILE
+	export inline auto fopen(void* data, std::int64_t size, const char* mode) -> ALLEGRO::FILE
 	{
-		ALLEGRO::FILE(al_open_memfile(data, size, mode), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_open_memfile(data, size, mode));
 	}
 }

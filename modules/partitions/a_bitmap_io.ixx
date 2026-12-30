@@ -2,21 +2,21 @@ export module allegro:bitmap.io;
 
 import <allegro5/bitmap_io.h>;
 import std;
-import :base;
+import :common;
 import :bitmap;
 import :file;
 
 namespace ALLEGRO
 {
-	export constexpr int32_t BITMAP_KEEP_BITMAP_FORMAT{ ALLEGRO_KEEP_BITMAP_FORMAT };
-	export constexpr int32_t BITMAP_NO_PREMULTIPLIED_ALPHA{ ALLEGRO_NO_PREMULTIPLIED_ALPHA };
-	export constexpr int32_t BITMAP_KEEP_INDEX{ ALLEGRO_KEEP_INDEX };
+	export constexpr std::int32_t BITMAP_KEEP_BITMAP_FORMAT{ ALLEGRO_KEEP_BITMAP_FORMAT };
+	export constexpr std::int32_t BITMAP_NO_PREMULTIPLIED_ALPHA{ ALLEGRO_NO_PREMULTIPLIED_ALPHA };
+	export constexpr std::int32_t BITMAP_KEEP_INDEX{ ALLEGRO_KEEP_INDEX };
 
-	export using IIO_LOADER_FUNCTION = auto (const char* filename, int32_t flags)->ALLEGRO::INTERNAL::BITMAP_DATA_PTR;
-	export using IIO_FS_LOADER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA_PTR file, int32_t flags)->ALLEGRO::INTERNAL::BITMAP_DATA_PTR;
-	export using IIO_SAVER_FUNCTION = auto (const char* filename, ALLEGRO::INTERNAL::BITMAP_DATA_PTR bitmap) -> bool;
-	export using IIO_FS_SAVER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA_PTR file, ALLEGRO::INTERNAL::BITMAP_DATA_PTR bitmap) -> bool;
-	export using IIO_IDENTIFIER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA_PTR f) -> bool;
+	export using IIO_LOADER_FUNCTION = auto (const char* filename, std::int32_t flags)->ALLEGRO::INTERNAL::BITMAP_DATA*;
+	export using IIO_FS_LOADER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA* file, std::int32_t flags)->ALLEGRO::INTERNAL::BITMAP_DATA*;
+	export using IIO_SAVER_FUNCTION = auto (const char* filename, ALLEGRO::INTERNAL::BITMAP_DATA* bitmap) -> bool;
+	export using IIO_FS_SAVER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA* file, ALLEGRO::INTERNAL::BITMAP_DATA* bitmap) -> bool;
+	export using IIO_IDENTIFIER_FUNCTION = auto (ALLEGRO::INTERNAL::FILE_DATA* f) -> bool;
 }
 
 namespace al
@@ -48,37 +48,37 @@ namespace al
 
 	export inline auto load_bitmap(const char* filename) -> ALLEGRO::BITMAP
 	{
-		return ALLEGRO::BITMAP(al_load_bitmap(filename), internal::destroy_bitmap);
+		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap(filename));
 	}
 
-	export inline auto load_bitmap_flags(const char* filename, int32_t flags) -> ALLEGRO::BITMAP
+	export inline auto load_bitmap_flags(const char* filename, std::int32_t flags) -> ALLEGRO::BITMAP
 	{
-		return ALLEGRO::BITMAP(al_load_bitmap_flags(filename, flags), internal::destroy_bitmap);
+		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_flags(filename, flags));
 	}
 
 	export inline auto load_bitmap_f(const ALLEGRO::FILE& file, const char* ident) -> ALLEGRO::BITMAP
 	{
-		return ALLEGRO::BITMAP(al_load_bitmap_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), ident), internal::destroy_bitmap);
+		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_f(file.get(), ident));
 	}
 
-	export inline auto load_bitmap_flags_f(const ALLEGRO::FILE& file, const char* ident, int32_t flags) -> ALLEGRO::BITMAP
+	export inline auto load_bitmap_flags_f(const ALLEGRO::FILE& file, const char* ident, std::int32_t flags) -> ALLEGRO::BITMAP
 	{
-		return ALLEGRO::BITMAP(al_load_bitmap_flags_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), ident, flags), internal::destroy_bitmap);
+		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_flags_f(file.get(), ident, flags));
 	}
 
 	export inline auto save_bitmap(const char* filename, const ALLEGRO::BITMAP& bitmap) -> bool
 	{
-		return al_save_bitmap(filename, static_cast<ALLEGRO::INTERNAL::BITMAP_DATA_PTR>(bitmap.get()));
+		return al_save_bitmap(filename, bitmap.get());
 	}
 
 	export inline auto save_bitmap_f(const ALLEGRO::FILE& file, const char* ident, const ALLEGRO::BITMAP& bitmap) -> bool
 	{
-		return al_save_bitmap_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), ident, static_cast<ALLEGRO::INTERNAL::BITMAP_DATA_PTR>(bitmap.get()));
+		return al_save_bitmap_f(file.get(), ident, bitmap.get());
 	}
 
 	export inline auto identify_bitmap_f(const ALLEGRO::FILE& file) -> const char*
 	{
-		return al_identify_bitmap_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_identify_bitmap_f(file.get());
 	}
 
 	export inline auto identify_bitmap(const char* filename) -> const char*

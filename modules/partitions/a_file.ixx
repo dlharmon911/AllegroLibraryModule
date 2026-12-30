@@ -4,7 +4,7 @@ import <cstdarg>;
 import <cstdio>;
 import <allegro5/file.h>;
 import std;
-import :base;
+import :common;
 import :utf8;
 import :path;
 import :memory;
@@ -14,211 +14,211 @@ namespace ALLEGRO
 	namespace INTERNAL
 	{
 		export using FILE_DATA = typename ALLEGRO_FILE;
-		export using FILE_DATA_PTR = std::add_pointer<FILE_DATA>::type;
 	}
 
-	export using FILE = typename std::shared_ptr<INTERNAL::FILE_DATA>;
+	export using FILE = typename al::ptr<ALLEGRO::INTERNAL::FILE_DATA>;
+	export using CONST_FILE = typename al::ptr<const ALLEGRO::INTERNAL::FILE_DATA>;
+
 	export using FILE_INTERFACE = typename ALLEGRO_FILE_INTERFACE;
 	export using FILE_SEEK = typename ALLEGRO_SEEK;
 
-	export constexpr int32_t FILE_SEEK_SET{ ALLEGRO_SEEK_SET };
-	export constexpr int32_t FILE_SEEK_CUR{ ALLEGRO_SEEK_CUR };
-	export constexpr int32_t FILE_SEEK_END{ ALLEGRO_SEEK_END };
+	export constexpr std::int32_t FILE_SEEK_SET{ ALLEGRO_SEEK_SET };
+	export constexpr std::int32_t FILE_SEEK_CUR{ ALLEGRO_SEEK_CUR };
+	export constexpr std::int32_t FILE_SEEK_END{ ALLEGRO_SEEK_END };
 }
 
 namespace al
 {
-	namespace internal
+	template <>
+	struct ptr_deleter<ALLEGRO_FILE>
 	{
-		export inline auto fopen(const char* path, const char* mode) -> ALLEGRO::INTERNAL::FILE_DATA_PTR
+		void operator()(ALLEGRO_FILE* ptr) const noexcept
 		{
-			return al_fopen(path, mode);
+			al_fclose(ptr);
 		}
-
-		export inline auto destroy_file(ALLEGRO::INTERNAL::FILE_DATA_PTR file) -> void
-		{
-			al_fclose(file);
-		}
-	}
+	};
 
 	export inline auto fopen(const char* path, const char* mode) -> ALLEGRO::FILE
 	{
-		return ALLEGRO::FILE(al_fopen(path, mode), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen(path, mode));
 	}
 
 	export inline auto fopen_interface(const ALLEGRO::FILE_INTERFACE& vtable, const char* path, const char* mode) -> ALLEGRO::FILE
 	{
-		return ALLEGRO::FILE(al_fopen_interface(&vtable, path, mode), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_interface(&vtable, path, mode));
 	}
 
 	export inline auto create_file_handle(const ALLEGRO::FILE_INTERFACE& vtable, void* userdata) -> ALLEGRO::FILE
 	{
-		return ALLEGRO::FILE(al_create_file_handle(&vtable, userdata), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_create_file_handle(&vtable, userdata));
 	}
 
 	export inline auto fread(const ALLEGRO::FILE& file, void* ptr, size_t size) -> size_t
 	{
-		return al_fread(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), ptr, size);
+		return al_fread(file.get(), ptr, size);
 	}
 
 	export inline auto fwrite(const ALLEGRO::FILE& file, const void* ptr, size_t size) -> size_t
 	{
-		return al_fwrite(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), ptr, size);
+		return al_fwrite(file.get(), ptr, size);
 	}
 
 	export inline auto fflush(const ALLEGRO::FILE& file) -> bool
 	{
-		return al_fflush(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fflush(file.get());
 	}
 
-	export inline auto ftell(const ALLEGRO::FILE& file) -> int64_t
+	export inline auto ftell(const ALLEGRO::FILE& file) -> std::int64_t
 	{
-		return al_ftell(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_ftell(file.get());
 	}
 
-	export inline auto fseek(const ALLEGRO::FILE& file, int64_t offset, int32_t whence) -> bool
+	export inline auto fseek(const ALLEGRO::FILE& file, std::int64_t offset, std::int32_t whence) -> bool
 	{
-		return al_fseek(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), offset, whence);
+		return al_fseek(file.get(), offset, whence);
 	}
 
 	export inline auto feof(const ALLEGRO::FILE& file) -> bool
 	{
-		return al_feof(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_feof(file.get());
 	}
 
-	export inline auto ferror(const ALLEGRO::FILE& file) -> int32_t
+	export inline auto ferror(const ALLEGRO::FILE& file) -> std::int32_t
 	{
-		return al_ferror(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_ferror(file.get());
 	}
 
 	export inline auto ferrmsg(const ALLEGRO::FILE& file) -> const char*
 	{
-		return (const char*)al_ferrmsg(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return (const char*)al_ferrmsg(file.get());
 	}
 
 	export inline auto fclearerr(const ALLEGRO::FILE& file) -> void
 	{
-		al_fclearerr(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		al_fclearerr(file.get());
 	}
 
-	export inline auto fungetc(const ALLEGRO::FILE& file, int32_t c) -> int32_t
+	export inline auto fungetc(const ALLEGRO::FILE& file, std::int32_t c) -> std::int32_t
 	{
-		return al_fungetc(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), c);
+		return al_fungetc(file.get(), c);
 	}
 
-	export inline auto fsize(const ALLEGRO::FILE& file) -> int64_t
+	export inline auto fsize(const ALLEGRO::FILE& file) -> std::int64_t
 	{
-		return al_fsize(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fsize(file.get());
 	}
 
-	export inline auto fgetc(const ALLEGRO::FILE& file) -> int32_t
+	export inline auto fgetc(const ALLEGRO::FILE& file) -> std::int32_t
 	{
-		return al_fgetc(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fgetc(file.get());
 	}
 
-	export inline auto fputc(const ALLEGRO::FILE& file, int32_t c) -> int32_t
+	export inline auto fputc(const ALLEGRO::FILE& file, std::int32_t c) -> std::int32_t
 	{
-		return al_fputc(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), c);
+		return al_fputc(file.get(), c);
 	}
 
-	export inline auto fread16le(const ALLEGRO::FILE& file) -> int16_t
+	export inline auto fread16le(const ALLEGRO::FILE& file) -> std::int16_t
 	{
-		return al_fread16le(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fread16le(file.get());
 	}
 
-	export inline auto fread16be(const ALLEGRO::FILE& file) -> int16_t
+	export inline auto fread16be(const ALLEGRO::FILE& file) -> std::int16_t
 	{
-		return al_fread16be(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fread16be(file.get());
 	}
 
-	export inline auto fwrite16le(const ALLEGRO::FILE& file, int16_t w) -> size_t
+	export inline auto fwrite16le(const ALLEGRO::FILE& file, std::int16_t w) -> size_t
 	{
-		return al_fwrite16le(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), w);
+		return al_fwrite16le(file.get(), w);
 	}
 
-	export inline auto fwrite16be(const ALLEGRO::FILE& file, int16_t w) -> size_t
+	export inline auto fwrite16be(const ALLEGRO::FILE& file, std::int16_t w) -> size_t
 	{
-		return al_fwrite16be(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), w);
+		return al_fwrite16be(file.get(), w);
 	}
 
-	export inline auto fread32le(const ALLEGRO::FILE& file) -> int32_t
+	export inline auto fread32le(const ALLEGRO::FILE& file) -> std::int32_t
 	{
-		return al_fread32le(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fread32le(file.get());
 	}
 
-	export inline auto fread32be(const ALLEGRO::FILE& file) -> int32_t
+	export inline auto fread32be(const ALLEGRO::FILE& file) -> std::int32_t
 	{
-		return al_fread32be(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_fread32be(file.get());
 	}
 
-	export inline auto fwrite32le(const ALLEGRO::FILE& file, int32_t l) -> size_t
+	export inline auto fwrite32le(const ALLEGRO::FILE& file, std::int32_t l) -> size_t
 	{
-		return al_fwrite32le(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), l);
+		return al_fwrite32le(file.get(), l);
 	}
 
-	export inline auto fwrite32be(const ALLEGRO::FILE& file, int32_t l) -> size_t
+	export inline auto fwrite32be(const ALLEGRO::FILE& file, std::int32_t l) -> size_t
 	{
-		return al_fwrite32be(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), l);
+		return al_fwrite32be(file.get(), l);
 	}
 
 	export inline auto fgets(const ALLEGRO::FILE& file, char* buffer, size_t max) -> char*
 	{
-		return al_fgets(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), buffer, max);
+		return al_fgets(file.get(), buffer, max);
 	}
 
 	export inline auto fget_ustr(const ALLEGRO::FILE& file) -> ALLEGRO::USTRING
 	{
-		return ALLEGRO::USTRING(al_fget_ustr(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get())), al_ustr_free);
+		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_fget_ustr(file.get()));
 	}
 
-	export inline auto fputs(const ALLEGRO::FILE& file, const char* p) -> int32_t
+	export inline auto fputs(const ALLEGRO::FILE& file, const char* p) -> std::int32_t
 	{
-		return al_fputs(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), p);
+		return al_fputs(file.get(), p);
 	}
 
 	export inline auto fput_ustr(const ALLEGRO::FILE& file, const ALLEGRO::USTRING& p) -> size_t
 	{
-		return al_fwrite(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), (const void*)al::c_str(p), al::ustr_size(p));
+		return al_fwrite(file.get(), (const void*)al::c_str(p), al::ustr_size(p));
 	}
 
-	export inline auto fprintf(const ALLEGRO::FILE& file, const char* format, ...) -> int32_t
+	export inline auto fprintf(const ALLEGRO::FILE& file, const char* format, ...) -> std::int32_t
 	{
-		int32_t result{ -1 };
+		std::int32_t result{ -1 };
 		va_list arglist{};
 
 		va_start(arglist, format);
-		result = al_vfprintf(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), format, arglist);
+		result = al_vfprintf(file.get(), format, arglist);
 		va_end(arglist);
 		return result;
 	}
 
-	export inline auto vfprintf(const ALLEGRO::FILE& file, const char* format, va_list args) -> int32_t
+	export inline auto vfprintf(const ALLEGRO::FILE& file, const char* format, va_list args) -> std::int32_t
 	{
-		return al_vfprintf(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), format, args);
+		return al_vfprintf(file.get(), format, args);
 	}
 
-	export inline auto fopen_fd(int32_t fd, const char* mode) -> ALLEGRO::FILE
+	export inline auto fopen_fd(std::int32_t fd, const char* mode) -> ALLEGRO::FILE
 	{
-		return ALLEGRO::FILE(al_fopen_fd(fd, mode), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_fd(fd, mode));
 	}
 
 	export inline auto make_temp_file(const char* filename_template, ALLEGRO::PATH& return_path) -> ALLEGRO::FILE
 	{
-		ALLEGRO::FILE file{ nullptr };
-
-		if (return_path)
+		if (!filename_template)
 		{
-			ALLEGRO::INTERNAL::PATH_DATA_PTR path = (ALLEGRO::INTERNAL::PATH_DATA_PTR)return_path.get();
-			file.reset(al_make_temp_file(filename_template, &path), internal::destroy_file);
-			return_path.reset(path, internal::destroy_path);
+			return ALLEGRO::FILE{ nullptr };
 		}
 
-		return file;
+		if (!return_path)
+		{
+			return ALLEGRO::FILE{ nullptr };
+		}
+
+		ALLEGRO::INTERNAL::PATH_DATA* return_path_ptr{ return_path.get() };
+
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_make_temp_file(filename_template, &return_path_ptr));
 	}
 
 	export inline auto fopen_slice(const ALLEGRO::FILE& file, size_t initial_size, const char* mode) -> ALLEGRO::FILE
 	{
-		return ALLEGRO::FILE(al_fopen_slice(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), initial_size, mode), internal::destroy_file);
+		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_slice(file.get(), initial_size, mode));
 	}
 
 	export inline auto get_new_file_interface() -> const ALLEGRO::FILE_INTERFACE&
@@ -238,6 +238,6 @@ namespace al
 
 	export inline auto get_file_userdata(const ALLEGRO::FILE& file) -> void*
 	{
-		return al_get_file_userdata(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()));
+		return al_get_file_userdata(file.get());
 	}
 }

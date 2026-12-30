@@ -2,7 +2,7 @@ export module allegro:blender;
 
 import <allegro5/blender.h>;
 import std;
-import :base;
+import :common;
 import :color;
 
 namespace ALLEGRO
@@ -11,30 +11,30 @@ namespace ALLEGRO
 	{
 		export struct BLENDER_TAG
 		{
-			int32_t operation{ 0 };
-			int32_t source{ 0 };
-			int32_t destination{ 0 };
+			std::int32_t operation{ 0 };
+			std::int32_t source{ 0 };
+			std::int32_t destination{ 0 };
 		};
 	}
 
-	using BLENDER = typename INTERNAL::BLENDER_TAG;
+	using BLENDER = typename ALLEGRO::INTERNAL::BLENDER_TAG;
 
-	export constexpr int32_t BLEND_MODE_ZERO{ ALLEGRO_ZERO };
-	export constexpr int32_t BLEND_MODE_ONE{ ALLEGRO_ONE };
-	export constexpr int32_t BLEND_MODE_ALPHA{ ALLEGRO_ALPHA };
-	export constexpr int32_t BLEND_MODE_INVERSE_ALPHA{ ALLEGRO_INVERSE_ALPHA };
-	export constexpr int32_t BLEND_MODE_SRC_COLOR{ ALLEGRO_SRC_COLOR };
-	export constexpr int32_t BLEND_MODE_DEST_COLOR{ ALLEGRO_DEST_COLOR };
-	export constexpr int32_t BLEND_MODE_INVERSE_SRC_COLOR{ ALLEGRO_INVERSE_SRC_COLOR };
-	export constexpr int32_t BLEND_MODE_INVERSE_DEST_COLOR{ ALLEGRO_INVERSE_DEST_COLOR };
-	export constexpr int32_t BLEND_MODE_CONST_COLOR{ ALLEGRO_CONST_COLOR };
-	export constexpr int32_t BLEND_MODE_INVERSE_CONST_COLOR{ ALLEGRO_INVERSE_CONST_COLOR };
-	export constexpr int32_t BLEND_MODE_COUNT{ ALLEGRO_NUM_BLEND_MODES };
+	export constexpr std::int32_t BLEND_MODE_ZERO{ ALLEGRO_ZERO };
+	export constexpr std::int32_t BLEND_MODE_ONE{ ALLEGRO_ONE };
+	export constexpr std::int32_t BLEND_MODE_ALPHA{ ALLEGRO_ALPHA };
+	export constexpr std::int32_t BLEND_MODE_INVERSE_ALPHA{ ALLEGRO_INVERSE_ALPHA };
+	export constexpr std::int32_t BLEND_MODE_SRC_COLOR{ ALLEGRO_SRC_COLOR };
+	export constexpr std::int32_t BLEND_MODE_DEST_COLOR{ ALLEGRO_DEST_COLOR };
+	export constexpr std::int32_t BLEND_MODE_INVERSE_SRC_COLOR{ ALLEGRO_INVERSE_SRC_COLOR };
+	export constexpr std::int32_t BLEND_MODE_INVERSE_DEST_COLOR{ ALLEGRO_INVERSE_DEST_COLOR };
+	export constexpr std::int32_t BLEND_MODE_CONST_COLOR{ ALLEGRO_CONST_COLOR };
+	export constexpr std::int32_t BLEND_MODE_INVERSE_CONST_COLOR{ ALLEGRO_INVERSE_CONST_COLOR };
+	export constexpr std::int32_t BLEND_MODE_COUNT{ ALLEGRO_NUM_BLEND_MODES };
 
-	export constexpr int32_t BLEND_OPERATION_ADD{ ALLEGRO_ADD };
-	export constexpr int32_t BLEND_OPERATION_SRC_MINUS_DEST{ ALLEGRO_SRC_MINUS_DEST };
-	export constexpr int32_t BLEND_OPERATION_DEST_MINUS_SRC{ ALLEGRO_DEST_MINUS_SRC };
-	export constexpr int32_t BLEND_OPERATION_COUNT{ ALLEGRO_NUM_BLEND_OPERATIONS };
+	export constexpr std::int32_t BLEND_OPERATION_ADD{ ALLEGRO_ADD };
+	export constexpr std::int32_t BLEND_OPERATION_SRC_MINUS_DEST{ ALLEGRO_SRC_MINUS_DEST };
+	export constexpr std::int32_t BLEND_OPERATION_DEST_MINUS_SRC{ ALLEGRO_DEST_MINUS_SRC };
+	export constexpr std::int32_t BLEND_OPERATION_COUNT{ ALLEGRO_NUM_BLEND_OPERATIONS };
 }
 
 namespace al
@@ -42,6 +42,11 @@ namespace al
 	export inline auto set_blender(const ALLEGRO::BLENDER& blender) -> void
 	{
 		al_set_blender(blender.operation, blender.source, blender.destination);
+	}
+
+	export inline auto set_blender(std::int32_t operation, std::int32_t source, std::int32_t destination) -> void
+	{
+		al_set_blender(operation, source, destination);
 	}
 
 	export inline auto get_blender() -> ALLEGRO::BLENDER

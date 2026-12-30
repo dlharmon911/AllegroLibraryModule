@@ -2,7 +2,7 @@ export module allegro:keyboard;
 
 import <allegro5\keyboard.h>;
 import std;
-import :base;
+import :common;
 import :display;
 import :events;
 import :memory;
@@ -37,12 +37,12 @@ namespace al
 		return al_can_set_keyboard_leds();
 	}
 
-	export inline auto set_keyboard_leds(int32_t leds) -> bool
+	export inline auto set_keyboard_leds(std::int32_t leds) -> bool
 	{
 		return al_set_keyboard_leds(leds);
 	}
 
-	export inline auto keycode_to_name(int32_t keycode) -> const char*
+	export inline auto keycode_to_name(std::int32_t keycode) -> const char*
 	{
 		return (const char*)al_keycode_to_name(keycode);
 	}
@@ -59,13 +59,13 @@ namespace al
 	}
 #endif
 
-	export inline auto key_down(const ALLEGRO::KEYBOARD_STATE& state, int32_t keycode) -> bool
+	export inline auto key_down(const ALLEGRO::KEYBOARD_STATE& state, std::int32_t keycode) -> bool
 	{
 		return al_key_down(&state, keycode);
 	}
 
 	export inline auto get_keyboard_event_source() -> ALLEGRO::EVENT_SOURCE
 	{
-		return ALLEGRO::EVENT_SOURCE(al_get_keyboard_event_source(), al::internal::deleter_empty<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>);
+		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_keyboard_event_source());
 	}
 }

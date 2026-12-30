@@ -3,11 +3,11 @@ export module allegro:error;
 import <cassert>;
 import <allegro5/error.h>;
 import std;
-import :base;
+import :common;
 
 namespace ALLEGRO
 {
-	inline auto do_assert(bool x) -> void
+	static auto do_assert(bool x) -> void
 	{
 #ifdef _MSC_VER
 		__assume(x);
@@ -37,12 +37,12 @@ namespace ALLEGRO
 
 namespace al
 {
-	export inline auto get_errno() -> int32_t
+	export inline auto get_errno() -> std::int32_t
 	{
 		return al_get_errno();
 	}
 
-	export inline auto set_errno(int32_t errnum) -> void
+	export inline auto set_errno(std::int32_t errnum) -> void
 	{
 		return al_set_errno(errnum);
 	}

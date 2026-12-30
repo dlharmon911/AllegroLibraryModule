@@ -2,7 +2,7 @@ export module allegro:fullscreen_mode;
 
 import <allegro5/fullscreen_mode.h>;
 import std;
-import :base;
+import :common;
 import :memory;
 
 namespace ALLEGRO
@@ -10,27 +10,41 @@ namespace ALLEGRO
 	namespace INTERNAL
 	{
 		export using DISPLAY_MODE_DATA = ALLEGRO_DISPLAY_MODE;
-		export using DISPLAY_MODE_DATA_PTR = std::add_pointer<DISPLAY_MODE_DATA>::type;
 	}
 
-	export using DISPLAY_MODE = std::shared_ptr<INTERNAL::DISPLAY_MODE_DATA>;
+	export using DISPLAY_MODE = al::ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+	export using CONST_DISPLAY_MODE = al::ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
 }
 
 namespace al
 {
-	export inline auto get_display_mode(int32_t index) -> ALLEGRO::DISPLAY_MODE
+	static auto create_display_mode() -> ALLEGRO::INTERNAL::DISPLAY_MODE_DATA*
 	{
-		ALLEGRO::DISPLAY_MODE rv = std::make_shared<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>();
+		return new ALLEGRO::INTERNAL::DISPLAY_MODE_DATA();
+	}
+
+	template <>
+	struct ptr_deleter<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>
+	{
+		void operator()(ALLEGRO::INTERNAL::DISPLAY_MODE_DATA* ptr) const noexcept
+		{
+			delete ptr;
+		}
+	};
+
+	export inline auto get_display_mode(std::int32_t index) -> ALLEGRO::DISPLAY_MODE
+	{
+		ALLEGRO::DISPLAY_MODE rv = al::ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>(create_display_mode());
 
 		if (rv)
 		{
-			al_get_display_mode(index, static_cast<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA_PTR>(rv.get()));
+			al_get_display_mode(index, rv.get());
 		}
 
 		return rv;
 	}
 
-	export inline auto get_num_display_modes() -> int32_t
+	export inline auto get_num_display_modes() -> std::int32_t
 	{
 		return al_get_num_display_modes();
 	}

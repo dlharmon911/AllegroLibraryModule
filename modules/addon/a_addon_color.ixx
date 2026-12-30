@@ -1,8 +1,8 @@
 export module allegro.color_addon;
 
 import <allegro5/allegro_color.h>;
-import std;
 import allegro;
+import std;
 
 namespace ALLEGRO
 {
@@ -66,21 +66,21 @@ namespace ALLEGRO
 		};
 	}
 
-	export using COLOR_RGB = typename INTERNAL::COLOR_RGB_TAG;
-	export using COLOR_HSL = typename INTERNAL::COLOR_HSL_TAG;
-	export using COLOR_HSV = typename INTERNAL::COLOR_HSV_TAG;
-	export using COLOR_CMYK = typename INTERNAL::COLOR_CMYK_TAG;
-	export using COLOR_YUV = typename INTERNAL::COLOR_YUV_TAG;
-	export using COLOR_LAB = typename INTERNAL::COLOR_LAB_TAG;
-	export using COLOR_LCH = typename INTERNAL::COLOR_LCH_TAG;
-	export using COLOR_XYY = typename INTERNAL::COLOR_XYY_TAG;
+	export using COLOR_RGB = typename ALLEGRO::INTERNAL::COLOR_RGB_TAG;
+	export using COLOR_HSL = typename ALLEGRO::INTERNAL::COLOR_HSL_TAG;
+	export using COLOR_HSV = typename ALLEGRO::INTERNAL::COLOR_HSV_TAG;
+	export using COLOR_CMYK = typename ALLEGRO::INTERNAL::COLOR_CMYK_TAG;
+	export using COLOR_YUV = typename ALLEGRO::INTERNAL::COLOR_YUV_TAG;
+	export using COLOR_LAB = typename ALLEGRO::INTERNAL::COLOR_LAB_TAG;
+	export using COLOR_LCH = typename ALLEGRO::INTERNAL::COLOR_LCH_TAG;
+	export using COLOR_XYY = typename ALLEGRO::INTERNAL::COLOR_XYY_TAG;
 }
 
 namespace al
 {
 	namespace color_addon
 	{
-		export inline auto get_version() -> uint32_t
+		export inline auto get_version() -> std::uint32_t
 		{
 			return al_get_allegro_color_version();
 		}

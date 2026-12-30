@@ -2,8 +2,8 @@ export module allegro.physfs_addon;
 
 import <allegro5/allegro_physfs.h>;
 export import <physfs.h>;
-import std;
 import allegro;
+import std;
 
 namespace al
 {
@@ -40,7 +40,7 @@ namespace al
 			initialized = false;
 		}
 
-		export inline auto get_version() -> uint32_t
+		export inline auto get_version() -> std::uint32_t
 		{
 			return al_get_allegro_physfs_version();
 		}
@@ -60,7 +60,7 @@ namespace al
 
 		for (auto& c : a)
 		{
-			c = std::tolower(c);
+			c = static_cast<char>(std::tolower(c));
 		}
 
 		for (i = PHYSFS_supportedArchiveTypes(); *i != nullptr; i++)
@@ -69,7 +69,7 @@ namespace al
 
 			for (auto& c : b)
 			{
-				c = std::tolower(c);
+				c = static_cast<char>(std::tolower(c));
 			}
 
 			if (a == b)

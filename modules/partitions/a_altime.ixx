@@ -3,7 +3,7 @@ export module allegro:altime;
 import <allegro5/altime.h>;
 import std;
 
-import :base;
+import :common;
 
 namespace ALLEGRO
 {

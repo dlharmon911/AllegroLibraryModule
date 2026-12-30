@@ -2,15 +2,15 @@ export module allegro.ttf_addon;
 
 import <allegro5/allegro_font.h>;
 import <allegro5/allegro_ttf.h>;
-import std;
 import allegro;
 import allegro.font_addon;
+import std;
 
 namespace ALLEGRO
 {
-	export inline constexpr uint32_t FLAG_TTF_NO_KERNING = ALLEGRO_TTF_NO_KERNING;
-	export inline constexpr uint32_t FLAG_TTF_MONOCHROME = ALLEGRO_TTF_MONOCHROME;
-	export inline constexpr uint32_t FLAG_TTF_NO_AUTOHINT = ALLEGRO_TTF_NO_AUTOHINT;
+	export inline constexpr std::uint32_t FLAG_TTF_NO_KERNING{ ALLEGRO_TTF_NO_KERNING };
+	export inline constexpr std::uint32_t FLAG_TTF_MONOCHROME{ ALLEGRO_TTF_MONOCHROME };
+	export inline constexpr std::uint32_t FLAG_TTF_NO_AUTOHINT{ ALLEGRO_TTF_NO_AUTOHINT };
 }
 
 namespace al
@@ -32,39 +32,29 @@ namespace al
 			al_shutdown_ttf_addon();
 		}
 
-		export inline auto get_version() -> uint32_t
+		export inline auto get_version() -> std::uint32_t
 		{
 			return al_get_allegro_ttf_version();
 		}
 	}
 
-	export inline auto load_ttf_font(const char* filename, int32_t size, int32_t flags) -> ALLEGRO::FONT
+	export inline auto load_ttf_font(const char* filename, std::int32_t size, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return ALLEGRO::FONT(al_load_ttf_font(filename, size, flags), internal::destroy_font);
+		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font(filename, size, flags));
 	}
 
-	export inline auto load_ttf_font_f(ALLEGRO::FILE& file, const char* filename, int32_t size, int32_t flags) -> ALLEGRO::FONT
+	export inline auto load_ttf_font_f(ALLEGRO::FILE& file, const char* filename, std::int32_t size, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return ALLEGRO::FONT(al_load_ttf_font_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), filename, size, flags), internal::destroy_font);
+		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_f(file.get(), filename, size, flags));
 	}
 
-	export inline auto load_ttf_font_stretch(const char* filename, const ALLEGRO::VECTOR_2D<int32_t>& size, int32_t flags) -> ALLEGRO::FONT
+	export inline auto load_ttf_font_stretch(const char* filename, std::int32_t size_x, std::int32_t size_y, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return ALLEGRO::FONT(al_load_ttf_font_stretch(filename, size.get_x(), size.get_y(), flags), internal::destroy_font);
+		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_stretch(filename, size_x, size_y, flags));
 	}
 
-	export inline auto load_ttf_font_stretch(const char* filename, int32_t size_x, int32_t size_y, int32_t flags) -> ALLEGRO::FONT
+	export inline auto load_ttf_font_stretch_f(ALLEGRO::FILE& file, const char* filename, std::int32_t size_x, std::int32_t size_y, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return ALLEGRO::FONT(al_load_ttf_font_stretch(filename, size_x, size_y, flags), internal::destroy_font);
-	}
-
-	export inline auto load_ttf_font_stretch_f(ALLEGRO::FILE& file, const char* filename, const ALLEGRO::VECTOR_2D<int32_t>& size, int32_t flags) -> ALLEGRO::FONT
-	{
-		return ALLEGRO::FONT(al_load_ttf_font_stretch_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), filename, size.get_x(), size.get_y(), flags), internal::destroy_font);
-	}
-
-	export inline auto load_ttf_font_stretch_f(ALLEGRO::FILE& file, const char* filename, int32_t size_x, int32_t size_y, int32_t flags) -> ALLEGRO::FONT
-	{
-		return ALLEGRO::FONT(al_load_ttf_font_stretch_f(static_cast<ALLEGRO::INTERNAL::FILE_DATA_PTR>(file.get()), filename, size_x, size_y, flags), internal::destroy_font);
+		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_stretch_f(file.get(), filename, size_x, size_y, flags));
 	}
 }

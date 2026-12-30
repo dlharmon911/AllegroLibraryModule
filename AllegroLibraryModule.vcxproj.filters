@@ -1,10 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
     <Filter Include="Header Files">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
@@ -27,12 +23,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="modules\partitions\a_array.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_base.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
     <ClCompile Include="modules\partitions\a_bitmap.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
@@ -46,9 +36,6 @@
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
     <ClCompile Include="modules\partitions\a_blender.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_box.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
     <ClCompile Include="modules\partitions\a_clipboard.ixx">
@@ -129,12 +116,6 @@
     <ClCompile Include="modules\partitions\a_platform.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
-    <ClCompile Include="modules\partitions\a_rectangle.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_render_state.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
     <ClCompile Include="modules\partitions\a_shader.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
@@ -157,15 +138,6 @@
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
     <ClCompile Include="modules\partitions\a_utf8.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_vector_2d.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_vector_3d.ixx">
-      <Filter>Modules Files\Partition Files</Filter>
-    </ClCompile>
-    <ClCompile Include="modules\partitions\a_vector_4d.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
     <ClCompile Include="modules\addon\a_addon_acodec.ixx">
@@ -202,6 +174,12 @@
       <Filter>Modules Files</Filter>
     </ClCompile>
     <ClCompile Include="modules\partitions\a_altime.ixx">
+      <Filter>Modules Files\Partition Files</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\partitions\a_common.ixx">
+      <Filter>Modules Files\Partition Files</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\partitions\a_render_state.ixx">
       <Filter>Modules Files\Partition Files</Filter>
     </ClCompile>
   </ItemGroup>
