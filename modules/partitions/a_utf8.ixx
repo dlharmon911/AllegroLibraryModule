@@ -17,33 +17,28 @@ namespace ALLEGRO
 		export using USTRING_DATA = typename ALLEGRO_USTR;
 	}
 
-	export using USTRING = typename al::ptr<ALLEGRO::INTERNAL::USTRING_DATA>;
-	export using CONST_USTRING = typename al::ptr<const ALLEGRO::INTERNAL::USTRING_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using USTRING = al::unique_ptr<ALLEGRO::INTERNAL::USTRING_DATA, al_ustr_free>;
+	export using CONST_USTRING = al::unique_ptr<const ALLEGRO::INTERNAL::USTRING_DATA, al::noop_deleter>;
+#else
+	export using USTRING = al::unique_ptr < ALLEGRO::INTERNAL::USTRING_DATA>;
+	export using CONST_USTRING = al::unique_ptr<const ALLEGRO::INTERNAL::USTRING_DATA>;
+#endif
 }
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::USTRING_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::USTRING_DATA* ptr) const noexcept
-		{
-			al_ustr_free(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<const ALLEGRO::INTERNAL::USTRING_DATA>
-	{
-		void operator()(const ALLEGRO::INTERNAL::USTRING_DATA* ptr) const noexcept
-		{
-			// Do nothing, as we don't own the const pointer
-		}
-	};
-
 	static auto make_const_ustring(const ALLEGRO::INTERNAL::USTRING_DATA* data) -> ALLEGRO::CONST_USTRING
 	{
-		return wrap_ptr<const ALLEGRO::INTERNAL::USTRING_DATA>(data);
+		return 
+		{
+			data,
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<const ALLEGRO::INTERNAL::USTRING_DATA>
+#endif
+		};
 	}
 
 	export inline auto ustr_new(const char* string) -> ALLEGRO::USTRING
@@ -53,7 +48,15 @@ namespace al
 			return nullptr;
 		}
 
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_new(string));
+		return 
+		{
+			al_ustr_new(string),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto ustr_new_from_buffer(const char* string, size_t size) -> ALLEGRO::USTRING
@@ -63,7 +66,15 @@ namespace al
 			return nullptr;
 		}
 
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_new_from_buffer(string, size));
+		return 
+		{
+			al_ustr_new_from_buffer(string, size),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto ustr_newf(const char* format, ...) -> ALLEGRO::USTRING
@@ -101,12 +112,28 @@ namespace al
 
 	export inline auto ustr_dup(const ALLEGRO::USTRING& ustring) -> ALLEGRO::USTRING
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_dup(ustring.get()));
+		return 
+		{
+			al_ustr_dup(ustring.get()),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto ustr_dup_substr(const ALLEGRO::USTRING& ustring, std::int32_t start_pos, std::int32_t end_pos) -> ALLEGRO::USTRING
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_dup_substr(ustring.get(), start_pos, end_pos));
+		return 
+		{
+			al_ustr_dup_substr(ustring.get(), start_pos, end_pos),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto ustr_empty_string() -> const ALLEGRO::CONST_USTRING
@@ -381,7 +408,15 @@ namespace al
 
 	export inline auto ustr_new_from_utf16(std::uint16_t const* s) -> ALLEGRO::USTRING
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_new_from_utf16(s));
+		return 
+		{
+			al_ustr_new_from_utf16(s),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto ustr_size_utf16(const ALLEGRO::USTRING& ustring) -> size_t
@@ -406,7 +441,14 @@ namespace al
 
 	export inline auto create_ustring_from_char(std::int32_t c) -> ALLEGRO::USTRING
 	{
-		ALLEGRO::USTRING u(wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_dup(al_ustr_empty_string())));
+		ALLEGRO::USTRING u({ al_ustr_dup(al_ustr_empty_string()),
+
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+			});
 
 		if (u)
 		{
@@ -421,7 +463,15 @@ namespace al
 
 	export inline auto create_ustring_from_string(const char* string) -> ALLEGRO::USTRING
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_ustr_new(string));
+		return 
+		{
+			al_ustr_new(string),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	static auto ustr_get_char_size(std::int32_t c) -> size_t

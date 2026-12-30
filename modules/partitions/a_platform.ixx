@@ -17,11 +17,11 @@ module;
 #endif //!ALLEGRO_UNIX
 
 #ifdef ALLEGRO_BIG_ENDIAN
-#define IS_BIG_ENDIAN  (static_cast<std::int32_t>(1))
-#define IS_LITTLE_ENDIAN  (static_cast<std::int32_t>(0))
+#define IS_BIG_ENDIAN 1
+#define IS_LITTLE_ENDIAN 0
 #else
-#define IS_BIG_ENDIAN (static_cast<std::int32_t>(0))
-#define IS_LITTLE_ENDIAN  (static_cast<std::int32_t>(1))
+#define IS_BIG_ENDIAN ((std::int32_t)0)
+#define IS_LITTLE_ENDIAN  ((std::int32_t)1)
 #endif
 
 

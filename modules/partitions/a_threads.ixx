@@ -15,43 +15,25 @@ namespace ALLEGRO
 		export using COND_DATA = typename ALLEGRO_COND;
 	}
 
-	export using THREAD = typename al::ptr<ALLEGRO::INTERNAL::THREAD_DATA>;
-	export using CONST_THREAD = typename al::ptr<const ALLEGRO::INTERNAL::THREAD_DATA>;
-	export using MUTEX = typename al::ptr<ALLEGRO::INTERNAL::MUTEX_DATA>;
-	export using CONST_MUTEX = typename al::ptr<const ALLEGRO::INTERNAL::MUTEX_DATA>;
-	export using COND = typename al::ptr<ALLEGRO::INTERNAL::COND_DATA>;
-	export using CONST_COND = typename al::ptr<const ALLEGRO::INTERNAL::COND_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using THREAD = al::unique_ptr<ALLEGRO::INTERNAL::THREAD_DATA, al_destroy_thread>;
+	export using CONST_THREAD = al::unique_ptr<const ALLEGRO::INTERNAL::THREAD_DATA, al::noop_deleter>;
+	export using MUTEX = al::unique_ptr<ALLEGRO::INTERNAL::MUTEX_DATA, al_destroy_mutex>;
+	export using CONST_MUTEX = al::unique_ptr<const ALLEGRO::INTERNAL::MUTEX_DATA, al::noop_deleter>;
+	export using COND = al::unique_ptr<ALLEGRO::INTERNAL::COND_DATA, al_destroy_cond>;
+	export using CONST_COND = al::unique_ptr<const ALLEGRO::INTERNAL::COND_DATA, al::noop_deleter>;
+#else
+	export using THREAD = al::unique_ptr<ALLEGRO::INTERNAL::THREAD_DATA>;
+	export using CONST_THREAD = al::unique_ptr<const ALLEGRO::INTERNAL::THREAD_DATA>;
+	export using MUTEX = al::unique_ptr<ALLEGRO::INTERNAL::MUTEX_DATA>;
+	export using CONST_MUTEX = al::unique_ptr<const ALLEGRO::INTERNAL::MUTEX_DATA>;
+	export using COND = al::unique_ptr<ALLEGRO::INTERNAL::COND_DATA>;
+	export using CONST_COND = al::unique_ptr<const ALLEGRO::INTERNAL::COND_DATA>;
+#endif
 }
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::THREAD_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::THREAD_DATA* ptr) const noexcept
-		{
-			al_destroy_thread(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::MUTEX_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::MUTEX_DATA* ptr) const noexcept
-		{
-			al_destroy_mutex(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::COND_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::COND_DATA* ptr) const noexcept
-		{
-			al_destroy_cond(ptr);
-		}
-	};
-
 	export inline auto create_thread(void* (*proc)(ALLEGRO::INTERNAL::THREAD_DATA* thread, void* arg), void* arg) -> ALLEGRO::THREAD
 	{
 		if (!proc)
@@ -59,13 +41,30 @@ namespace al
 			return {};
 		}
 
-		return wrap_ptr<ALLEGRO::INTERNAL::THREAD_DATA>(al_create_thread(proc, arg));
+		return 
+		{
+			::al_create_thread(proc, arg),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_thread
+#endif
+		};
 	}
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)
 	export inline auto create_thread_with_stacksize(void* (*proc)(ALLEGRO::THREAD_DATA_PTR thread, void* arg), void* arg, size_t stacksize) -> ALLEGRO::THREAD
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::THREAD_DATA>(al_create_thread_with_stacksize(proc, arg, stacksize));
+		return 
+		{ 
+			::al_create_thread_with_stacksize(proc, arg, stacksize),
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_thread
+#endif
+		};
 	}
 #endif
 
@@ -101,12 +100,30 @@ namespace al
 
 	export inline auto create_mutex() -> ALLEGRO::MUTEX
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::MUTEX_DATA>(al_create_mutex());
+		return 
+		{
+			::al_create_mutex(),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_mutex
+#endif
+		};
 	}
 
 	export inline auto create_mutex_recursive() -> ALLEGRO::MUTEX
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::MUTEX_DATA>(al_create_mutex_recursive());
+		return 
+		{
+			::al_create_mutex_recursive(),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_mutex
+#endif
+		};
 	}
 
 	export inline auto lock_mutex(ALLEGRO::MUTEX& mutex) -> void
@@ -121,7 +138,16 @@ namespace al
 
 	export inline auto create_cond() -> ALLEGRO::COND
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::COND_DATA>(al_create_cond());
+		return 
+		{
+			::al_create_cond(),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_cond
+#endif
+		};
 	}
 
 	export inline auto wait_cond(ALLEGRO::COND& cond, ALLEGRO::MUTEX& mutex) -> void

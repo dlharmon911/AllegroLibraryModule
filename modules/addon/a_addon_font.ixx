@@ -11,7 +11,15 @@ namespace ALLEGRO
 		export using FONT_DATA = typename ALLEGRO_FONT;
 	}
 
-	export using FONT = typename al::ptr<ALLEGRO::INTERNAL::FONT_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using FONT = al::unique_ptr<ALLEGRO::INTERNAL::FONT_DATA, al_destroy_font>;
+	export using CONST_FONT = al::unique_ptr<const ALLEGRO::INTERNAL::FONT_DATA, al::noop_deleter>;
+#else
+	export using FONT = std::shared_ptr<ALLEGRO::INTERNAL::FONT_DATA>;
+	export using CONST_FONT = std::shared_ptr<const ALLEGRO::INTERNAL::FONT_DATA>;
+#endif
+
+
 
 #ifdef ALLEGRO_GLYPH
 	export using FONT_GLYPH = typename ALLEGRO_GLYPH;
@@ -28,15 +36,6 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_FONT>
-	{
-		void operator()(ALLEGRO_FONT* ptr) const noexcept
-		{
-			al_destroy_font(ptr);
-		}
-	};
-
 	export inline auto register_font_loader(const char* ext, ALLEGRO::INTERNAL::FONT_DATA*(*loader)(const char* filename, std::int32_t size, std::int32_t flags)) -> bool
 	{
 		return al_register_font_loader(ext, loader);
@@ -44,27 +43,67 @@ namespace al
 
 	export inline auto load_bitmap_font(const char* filename) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_bitmap_font(filename));
+		return
+		{
+			::al_load_bitmap_font(filename),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto load_bitmap_font_flags(const char* filename, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_bitmap_font_flags(filename, flags));
+		return
+		{
+			::al_load_bitmap_font_flags(filename, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto load_font(const char* filename, std::int32_t size, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_font(filename, size, flags));
+		return
+		{
+			::al_load_font(filename, size, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto grab_font_from_bitmap(ALLEGRO::BITMAP& bmp, std::int32_t n, const std::int32_t ranges[]) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_grab_font_from_bitmap((ALLEGRO::INTERNAL::BITMAP_DATA*)bmp.get(), n, ranges));
+		return
+		{
+			::al_grab_font_from_bitmap((ALLEGRO::INTERNAL::BITMAP_DATA*)bmp.get(), n, ranges),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto create_builtin_font() -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_create_builtin_font());
+		return
+		{
+			::al_create_builtin_font(),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto draw_ustr(const ALLEGRO::FONT& font, const ALLEGRO::COLOR& color, float x, float y, std::int32_t flags, const ALLEGRO::USTRING& ustring) -> void
@@ -199,7 +238,15 @@ namespace al
 
 	export inline auto get_fallback_font(ALLEGRO::FONT& font) -> ALLEGRO::FONT
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::FONT_DATA>(al_get_fallback_font(font.get()));
+		return 
+		{
+			::al_get_fallback_font(font.get()),
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::FONT_DATA>
+#endif
+		};
 	}
 
 #ifdef ALLEGRO_GLYPH

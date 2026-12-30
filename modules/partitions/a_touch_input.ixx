@@ -50,7 +50,15 @@ namespace al
 
 	export inline auto get_touch_input_event_source() -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_touch_input_event_source());
+		return
+		{
+			al_get_touch_input_event_source(),
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)

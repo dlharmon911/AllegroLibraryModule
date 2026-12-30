@@ -16,10 +16,19 @@ namespace ALLEGRO
 		export using EVENT_SOURCE_DATA = typename ALLEGRO_EVENT_SOURCE;
 	}
 
-	export using EVENT_QUEUE = typename al::ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
-	export using CONST_EVENT_QUEUE = typename al::ptr<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
-	export using EVENT_SOURCE = typename al::ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
-	export using CONST_EVENT_SOURCE = typename al::ptr<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using EVENT_QUEUE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al_destroy_event_queue>;
+	export using CONST_EVENT_QUEUE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA, al::noop_deleter>;
+	export using EVENT_SOURCE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
+	export using CONST_EVENT_SOURCE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA, al::noop_deleter>;
+#else
+	export using EVENT_QUEUE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
+	export using CONST_EVENT_QUEUE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>;
+	export using EVENT_SOURCE = al::unique_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
+	export using CONST_EVENT_SOURCE = al::unique_ptr<const ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>;
+#endif
+
+
 	export using EVENT_TYPE = typename ALLEGRO_EVENT_TYPE;
 
 	export constexpr std::int32_t EVENT_TYPE_JOYSTICK_AXIS{ ALLEGRO_EVENT_JOYSTICK_AXIS };
@@ -68,24 +77,6 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_EVENT_QUEUE>
-	{
-		void operator()(ALLEGRO_EVENT_QUEUE* ptr) const noexcept
-		{
-			al_destroy_event_queue(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<ALLEGRO_EVENT_SOURCE>
-	{
-		void operator()(ALLEGRO_EVENT_SOURCE* ptr) const noexcept
-		{
-			// Do nothing, as we don't own the pointer
-		}
-	};
-
 	export inline auto init_user_event_source(const ALLEGRO::EVENT_SOURCE& source) -> void
 	{
 		al_init_user_event_source(source.get());
@@ -113,7 +104,16 @@ namespace al
 
 	export inline auto create_event_queue() -> ALLEGRO::EVENT_QUEUE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_QUEUE_DATA>(::al_create_event_queue());
+		return
+		{
+			::al_create_event_queue(),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_event_queue
+#endif
+		};
 	}
 
 	export inline auto is_event_source_registered(const ALLEGRO::EVENT_QUEUE& queue, ALLEGRO::EVENT_SOURCE source) -> bool

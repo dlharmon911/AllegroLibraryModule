@@ -17,10 +17,18 @@ namespace ALLEGRO
 		export using FS_INTERFACE_DATA = typename ALLEGRO_FS_INTERFACE;
 	}
 
-	export using FS_ENTRY = typename al::ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
-	export using CONST_FS_ENTRY = typename al::ptr<const ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
-	export using FS_INTERFACE = typename al::ptr<ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
-	export using CONST_FS_INTERFACE = typename al::ptr<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using FS_ENTRY = al::unique_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA, al_destroy_fs_entry>;
+	export using CONST_FS_ENTRY = al::unique_ptr<const ALLEGRO::INTERNAL::FS_ENTRY_DATA, al::noop_deleter>;
+	export using FS_INTERFACE = al::unique_ptr<ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
+	export using CONST_FS_INTERFACE = al::unique_ptr<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA, al::noop_deleter>;
+#else
+	export using FS_ENTRY = al::unique_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
+	export using CONST_FS_ENTRY = al::unique_ptr<const ALLEGRO::INTERNAL::FS_ENTRY_DATA>;
+	export using FS_INTERFACE = al::unique_ptr<ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
+	export using CONST_FS_INTERFACE = al::unique_ptr<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA>;
+#endif
+
 	export using FILE_MODE = typename ALLEGRO_FILE_MODE;
 	export using FOR_EACH_FS_ENTRY_RESULT = typename ALLEGRO_FOR_EACH_FS_ENTRY_RESULT;
 
@@ -39,18 +47,18 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::FS_ENTRY_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::FS_ENTRY_DATA* ptr) const noexcept
-		{
-			al_destroy_fs_entry(ptr);
-		}
-	};
-
 	export inline auto create_fs_entry(const char* path) -> ALLEGRO::FS_ENTRY
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA>(al_create_fs_entry(path));
+		return 
+		{
+			::al_create_fs_entry(path),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_fs_entry
+#endif
+		};
 	}
 
 	export inline auto get_fs_entry_name(const ALLEGRO::FS_ENTRY& entry) -> const char*
@@ -105,7 +113,15 @@ namespace al
 
 	export inline auto read_directory(const ALLEGRO::FS_ENTRY& entry) -> ALLEGRO::FS_ENTRY
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FS_ENTRY_DATA>(al_read_directory(entry.get()));
+		return
+		{
+			::al_read_directory(entry.get()),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_fs_entry
+#endif
+		};
 	}
 
 	export inline auto close_directory(const ALLEGRO::FS_ENTRY& entry) -> bool
@@ -140,7 +156,16 @@ namespace al
 
 	export inline auto open_fs_entry(const ALLEGRO::FS_ENTRY& entry, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_open_fs_entry(entry.get(), mode));
+		return 
+		{
+			::al_open_fs_entry(entry.get(), mode),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto for_each_fs_entry(ALLEGRO::FS_ENTRY& dir, std::int32_t(*callback)(ALLEGRO_FS_ENTRY* entry, void* extra), void* extra) -> std::int32_t
@@ -148,9 +173,18 @@ namespace al
 		return al_for_each_fs_entry(dir.get(), callback, extra);
 	}
 
-	export inline auto get_fs_interface() -> ALLEGRO::FS_INTERFACE
+	export inline auto get_fs_interface() -> ALLEGRO::CONST_FS_INTERFACE
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::FS_INTERFACE_DATA>(const_cast<ALLEGRO::INTERNAL::FS_INTERFACE_DATA*>(al_get_fs_interface()));
+		return 
+		{
+			::al_get_fs_interface(),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<const ALLEGRO::INTERNAL::FS_INTERFACE_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_fs_interface(const ALLEGRO::FS_INTERFACE& vtable) -> void

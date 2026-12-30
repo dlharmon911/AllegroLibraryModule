@@ -16,9 +16,22 @@ namespace ALLEGRO
 	export using VERTEX = typename ALLEGRO_VERTEX;
 
 	export using VERTEX_ELEMENT = typename ALLEGRO_VERTEX_ELEMENT;
-	export using VERTEX_DECL = typename al::ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
-	export using VERTEX_BUFFER = typename al::ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
-	export using INDEX_BUFFER = typename al::ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
+
+#ifdef USE_UNIQUE_PTR
+	export using VERTEX_DECL = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al_destroy_vertex_decl>;
+	export using CONST_VERTEX_DECL = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA, al::noop_deleter>;
+	export using VERTEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al_destroy_vertex_buffer>;
+	export using CONST_VERTEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA, al::noop_deleter>;
+	export using INDEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al_destroy_index_buffer>;
+	export using CONST_INDEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA, al::noop_deleter>;
+#else
+	export using VERTEX_DECL = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
+	export using CONST_VERTEX_DECL = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_DECL_DATA>;
+	export using VERTEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
+	export using CONST_VERTEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>;
+	export using INDEX_BUFFER = al::unique_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
+	export using CONST_INDEX_BUFFER = al::unique_ptr<const ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>;
+#endif
 
 	export using PRIM_TYPE = typename ALLEGRO_PRIM_TYPE;
 	export using PRIM_ATTR = typename ALLEGRO_PRIM_ATTR;
@@ -106,33 +119,6 @@ namespace al
 		}
 	}
 
-	template <>
-	struct ptr_deleter<ALLEGRO_VERTEX_DECL>
-	{
-		void operator()(ALLEGRO_VERTEX_DECL* ptr) const noexcept
-		{
-			al_destroy_vertex_decl(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<ALLEGRO_VERTEX_BUFFER>
-	{
-		void operator()(ALLEGRO_VERTEX_BUFFER* ptr) const noexcept
-		{
-			al_destroy_vertex_buffer(ptr);
-		}
-	};
-
-	template <>
-	struct ptr_deleter<ALLEGRO_INDEX_BUFFER>
-	{
-		void operator()(ALLEGRO_INDEX_BUFFER* ptr) const noexcept
-		{
-			al_destroy_index_buffer(ptr);
-		}
-	};
-
 	export inline auto draw_prim(const void* vtxs, const ALLEGRO::VERTEX_DECL& decl, ALLEGRO::BITMAP& texture, std::int32_t start, std::int32_t end, std::int32_t type) -> std::int32_t
 	{
 		return al_draw_prim(vtxs, decl.get(), texture.get(), start, end, type);
@@ -155,17 +141,41 @@ namespace al
 
 	export inline auto create_vertex_decl(const ALLEGRO::VERTEX_ELEMENT* elements, std::int32_t stride) -> ALLEGRO::VERTEX_DECL
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::VERTEX_DECL_DATA>(al_create_vertex_decl(elements, stride));
+		return 
+		{
+			al_create_vertex_decl(elements, stride),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_vertex_decl
+#endif
+		};
 	}
 
 	export template <typename T> auto create_vertex_buffer(const ALLEGRO::VERTEX_DECL& decl, const T* initial_data, size_t num_vertices, std::int32_t flags) -> ALLEGRO::VERTEX_BUFFER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>(al_create_vertex_buffer(decl.get(), reinterpret_cast<const void*>(initial_data), static_cast<std::int32_t>(num_vertices), flags));
+		return
+		{
+			al_create_vertex_buffer(decl.get(), reinterpret_cast<const void*>(initial_data), static_cast<std::int32_t>(num_vertices), flags),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_vertex_buffer
+#endif
+		};
 	}
 
 	export template <typename T> auto create_vertex_buffer(const ALLEGRO::VERTEX_DECL& decl, const std::span<T>& initial_data, std::int32_t flags) -> ALLEGRO::VERTEX_BUFFER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::VERTEX_BUFFER_DATA>(al_create_vertex_buffer(decl.get(), reinterpret_cast<const void*>(initial_data.data()), static_cast<std::int32_t>(initial_data.size()), flags));
+		return
+		{
+			al_create_vertex_buffer(decl.get(), reinterpret_cast<const void*>(initial_data.data()), static_cast<std::int32_t>(initial_data.size()), flags),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_vertex_buffer
+#endif
+		};
 	}
 
 	export inline auto lock_vertex_buffer(ALLEGRO::VERTEX_BUFFER& vertex_buffer, std::int32_t offset, std::int32_t length, std::int32_t flags) -> void*
@@ -185,12 +195,28 @@ namespace al
 
 	export template <typename T> auto create_index_buffer(size_t index_size, const T* initial_data, size_t num_indices, std::int32_t flags) -> ALLEGRO::INDEX_BUFFER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>(al_create_index_buffer(static_cast<std::int32_t>(index_size), reinterpret_cast<const void*>(initial_data), static_cast<std::int32_t>(num_indices), flags));
+		return 
+		{
+			::al_create_index_buffer(static_cast<std::int32_t>(index_size), reinterpret_cast<const void*>(initial_data), static_cast<std::int32_t>(num_indices), flags),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_index_buffer
+#endif
+		};
 	}
 
 	export template <typename T> auto create_index_buffer(size_t index_size, const std::span<T>& initial_data, std::int32_t flags) -> ALLEGRO::INDEX_BUFFER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::INDEX_BUFFER_DATA>(al_create_index_buffer(static_cast<std::int32_t>(index_size), reinterpret_cast<const void*>(initial_data.data()), static_cast<std::int32_t>(initial_data.size()), flags));
+		return
+		{
+			::al_create_index_buffer(static_cast<std::int32_t>(index_size), reinterpret_cast<const void*>(initial_data.data()), static_cast<std::int32_t>(initial_data.size()), flags),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_index_buffer
+#endif
+		};
 	}
 
 	export inline auto lock_index_buffer(ALLEGRO::INDEX_BUFFER& index_buffer, std::int32_t offset, std::int32_t length, std::int32_t flags) -> void*

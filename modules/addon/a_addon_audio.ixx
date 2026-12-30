@@ -28,22 +28,37 @@ namespace ALLEGRO
 
 	export using SAMPLE_ID = typename ALLEGRO_SAMPLE_ID;
 
-	export using SAMPLE = typename al::ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>;
-	export using CONST_SAMPLE = typename al::ptr<const ALLEGRO::INTERNAL::SAMPLE_DATA>;
-	export using SAMPLE_INSTANCE = typename al::ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA >;
-	export using CONST_SAMPLE_INSTANCE = typename al::ptr<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA >;
-	export using AUDIO_STREAM = typename al::ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
-	export using CONST_AUDIO_STREAM = typename al::ptr<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
-	export using MIXER = typename al::ptr<ALLEGRO::INTERNAL::MIXER_DATA>;
-	export using CONST_MIXER = typename al::ptr<const ALLEGRO::INTERNAL::MIXER_DATA>;
-	export using VOICE = typename al::ptr<ALLEGRO::INTERNAL::VOICE_DATA>;
-	export using CONST_VOICE = typename al::ptr<const ALLEGRO::INTERNAL::VOICE_DATA>;
-	export using AUDIO_DEVICE = typename std::shared_ptr<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
-	export using CONST_AUDIO_DEVICE = typename std::shared_ptr<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using SAMPLE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA, al_destroy_sample>;
+	export using CONST_SAMPLE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_DATA, al::noop_deleter>;
+	export using SAMPLE_INSTANCE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al_destroy_sample_instance>;
+	export using CONST_SAMPLE_INSTANCE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA, al::noop_deleter>;
+	export using AUDIO_STREAM = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al_destroy_audio_stream>;
+	export using CONST_AUDIO_STREAM = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA, al::noop_deleter>;
+	export using MIXER = al::unique_ptr<ALLEGRO::INTERNAL::MIXER_DATA, al_destroy_mixer>;
+	export using CONST_MIXER = al::unique_ptr<const ALLEGRO::INTERNAL::MIXER_DATA, al::noop_deleter>;
+	export using VOICE = al::unique_ptr<ALLEGRO::INTERNAL::VOICE_DATA, al_destroy_voice>;
+	export using CONST_VOICE = al::unique_ptr<const ALLEGRO::INTERNAL::VOICE_DATA, al::noop_deleter>;
+	export using AUDIO_DEVICE = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
+	export using CONST_AUDIO_DEVICE = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA, al::noop_deleter>;
+#else
+	export using SAMPLE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>;
+	export using CONST_SAMPLE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_DATA>;
+	export using SAMPLE_INSTANCE = al::unique_ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
+	export using CONST_SAMPLE_INSTANCE = al::unique_ptr<const ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>;
+	export using AUDIO_STREAM = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
+	export using CONST_AUDIO_STREAM = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>;
+	export using MIXER = al::unique_ptr<ALLEGRO::INTERNAL::MIXER_DATA>;
+	export using CONST_MIXER = al::unique_ptr<const ALLEGRO::INTERNAL::MIXER_DATA>;
+	export using VOICE = al::unique_ptr<ALLEGRO::INTERNAL::VOICE_DATA>;
+	export using CONST_VOICE = al::unique_ptr<const ALLEGRO::INTERNAL::VOICE_DATA>;
+	export using AUDIO_DEVICE = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
+	export using CONST_AUDIO_DEVICE = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>;
+#endif
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_KCM_AUDIO_SRC)
-	export using AUDIO_RECORDER = typename al::ptr<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA>;
-	export using CONST_AUDIO_RECORDER = typename al::ptr<const ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA>;
+	export using AUDIO_RECORDER = al::unique_ptr<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder>;
+	export using CONST_AUDIO_RECORDER = al::unique_ptr<const ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA, al_destroy_audio_recorder	>;
 	export using AUDIO_RECORDER_EVENT = ALLEGRO_AUDIO_RECORDER_EVENT;
 #endif
 
@@ -113,71 +128,30 @@ namespace al
 		}
 	}
 
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::SAMPLE_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::SAMPLE_DATA* ptr) const noexcept
-		{
-			al_destroy_sample(ptr);
-		}
-	};
-
-	template <>
-		struct ptr_deleter<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>
-		{
-			void operator()(ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA* ptr) const noexcept
-			{
-			al_destroy_sample_instance(ptr);
-		}
-	};
-
-		template <>
-		struct ptr_deleter<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>
-		{
-			void operator()(ALLEGRO::INTERNAL::AUDIO_STREAM_DATA* ptr) const noexcept
-			{
-			al_destroy_audio_stream(ptr);
-		}
-		};
-
-		template <>
-		struct ptr_deleter<ALLEGRO::INTERNAL::MIXER_DATA>
-		{
-			void operator()(ALLEGRO::INTERNAL::MIXER_DATA* ptr) const noexcept
-			{
-			al_destroy_mixer(ptr);
-			}
-		};
-
-		template <>
-		struct ptr_deleter<ALLEGRO::INTERNAL::VOICE_DATA>
-		{
-			void operator()(ALLEGRO::INTERNAL::VOICE_DATA* ptr) const noexcept
-			{
-				al_destroy_voice(ptr);
-			}
-		};
-
-#if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_KCM_AUDIO_SRC)
-
-		template <>
-		struct ptr_deleter<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA>
-		{
-			void operator()(ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA* ptr) const noexcept
-			{
-				al_destroy_audio_recorder(ptr);
-			}
-		};
-#endif
-
 	export inline auto create_sample(void* buffer, std::uint32_t samples, std::uint32_t freq, ALLEGRO::AUDIO_DEPTH depth, ALLEGRO::CHANNEL_CONF chan_conf, bool free_buf) -> ALLEGRO::SAMPLE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>(::al_create_sample(buffer, samples, freq, depth, chan_conf, free_buf));
+		return 
+		{
+			::al_create_sample(buffer, samples, freq, depth, chan_conf, free_buf),
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_sample
+#endif
+		};
 	}
 
 	export inline auto create_sample_instance(ALLEGRO::SAMPLE& sample) -> ALLEGRO::SAMPLE_INSTANCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::SAMPLE_INSTANCE_DATA>(::al_create_sample_instance(sample.get()));
+		return 
+		{
+			::al_create_sample_instance(sample.get()),
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_sample_instance
+#endif
+		};
 	}
 
 	export inline auto get_sample_frequency(const ALLEGRO::SAMPLE& sample) -> std::uint32_t
@@ -311,7 +285,15 @@ namespace al
 
 	export inline auto get_sample(ALLEGRO::SAMPLE_INSTANCE& sample_instance) -> ALLEGRO::SAMPLE
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::SAMPLE_DATA>(::al_get_sample(sample_instance.get()));
+		return 
+		{
+			::al_get_sample(sample_instance.get()),
+#ifdef USE_UNIQUE_PTR		
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::SAMPLE_DATA>
+#endif
+		};
 	}
 
 	export inline auto play_sample_instance(ALLEGRO::SAMPLE_INSTANCE& sample_instance) -> bool
@@ -333,7 +315,15 @@ namespace al
 
 	export inline auto create_audio_stream(size_t buffer_count, std::uint32_t samples, std::uint32_t freq, ALLEGRO::AUDIO_DEPTH depth, ALLEGRO::CHANNEL_CONF chan_conf) -> ALLEGRO::AUDIO_STREAM
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>(al_create_audio_stream(buffer_count, samples, freq, depth, chan_conf));
+		return 
+		{
+			al_create_audio_stream(buffer_count, samples, freq, depth, chan_conf),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_audio_stream
+#endif
+		};
 	}
 
 	export inline auto drain_audio_stream(ALLEGRO::AUDIO_STREAM& stream)
@@ -473,7 +463,15 @@ namespace al
 
 	export inline auto get_audio_stream_event_source(ALLEGRO::AUDIO_STREAM& stream) -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_audio_stream_event_source(stream.get()));
+		return 
+		{
+			::al_get_audio_stream_event_source(stream.get()),
+#ifdef USE_UNIQUE_PTR		
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_KCM_AUDIO_SRC)
@@ -495,7 +493,15 @@ namespace al
 
 	export inline auto create_mixer(std::uint32_t freq, ALLEGRO::AUDIO_DEPTH depth, ALLEGRO::CHANNEL_CONF chan_conf) -> ALLEGRO::MIXER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::MIXER_DATA>(al_create_mixer(freq, depth, chan_conf));
+		return
+		{
+			::al_create_mixer(freq, depth, chan_conf),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_mixer
+#endif
+		};
 	}
 
 	export inline auto attach_sample_instance_to_mixer(ALLEGRO::SAMPLE_INSTANCE& sample_instance, ALLEGRO::MIXER& mixer)
@@ -585,7 +591,14 @@ namespace al
 
 	export inline auto create_voice(std::uint32_t freq, ALLEGRO::AUDIO_DEPTH depth, ALLEGRO::CHANNEL_CONF chan_conf) -> ALLEGRO::VOICE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::VOICE_DATA>(al_create_voice(freq, depth, chan_conf));
+		return {
+			::al_create_voice(freq, depth, chan_conf),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_voice
+#endif
+		};
 	}
 
 	export inline auto attach_sample_instance_to_voice(ALLEGRO::SAMPLE_INSTANCE& sample_instance, ALLEGRO::VOICE& voice) -> bool
@@ -670,7 +683,15 @@ namespace al
 
 	export inline auto get_audio_output_device(std::int32_t index) -> ALLEGRO::CONST_AUDIO_DEVICE
 	{
-		return wrap_non_owning<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>(al_get_audio_output_device(index));
+		return 
+		{
+			al_get_audio_output_device(index),
+#ifdef USE_UNIQUE_PTR		
+			{ false }
+#else
+			al::noop_deleter<const ALLEGRO::INTERNAL::AUDIO_DEVICE_DATA>
+#endif
+		};
 	}
 
 	export inline auto get_audio_device_name(const ALLEGRO::CONST_AUDIO_DEVICE& device) -> const char*
@@ -685,7 +706,13 @@ namespace al
 
 	export inline auto get_default_mixer() -> ALLEGRO::MIXER
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::MIXER_DATA>(al_get_default_mixer());
+		return { al_get_default_mixer(),
+#ifdef USE_UNIQUE_PTR		
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::MIXER_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_default_mixer(ALLEGRO::MIXER& mixer) -> bool
@@ -715,7 +742,13 @@ namespace al
 
 	export inline auto get_default_voice() -> ALLEGRO::VOICE
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::VOICE_DATA>(al_get_default_voice());
+		return { al_get_default_voice(),
+#ifdef USE_UNIQUE_PTR		
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::VOICE_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_default_voice(ALLEGRO::VOICE& voice) -> void
@@ -772,7 +805,15 @@ namespace al
 
 	export inline auto load_sample(const char* filename) -> ALLEGRO::SAMPLE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>(al_load_sample(filename));
+		return 
+		{
+			::al_load_sample(filename),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_sample
+#endif
+		};
 	}
 
 	export inline auto save_sample(const char* filename, ALLEGRO::SAMPLE& sample_instance)
@@ -780,14 +821,28 @@ namespace al
 		return al_save_sample(filename, sample_instance.get());
 	}
 
-	export inline auto load_audio_stream(const char* filename, size_t buffer_count, std::uint32_t samples)
+	export inline auto load_audio_stream(const char* filename, size_t buffer_count, std::uint32_t samples) -> ALLEGRO::AUDIO_STREAM
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>(al_load_audio_stream(filename, buffer_count, samples));
+		return 
+		{
+			::al_load_audio_stream(filename, buffer_count, samples),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_audio_stream
+#endif
+		};
 	}
 
 	export inline auto load_sample_f(ALLEGRO::FILE& fp, const char* ident) -> ALLEGRO::SAMPLE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::SAMPLE_DATA>(al_load_sample_f(fp.get(), ident));
+		return { al_load_sample_f(fp.get(), ident),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_sample
+#endif
+		};
 	}
 
 	export inline auto save_sample_f(ALLEGRO::FILE& fp, const char* ident, const ALLEGRO::SAMPLE& sample_instance) -> bool
@@ -795,9 +850,17 @@ namespace al
 		return al_save_sample_f(fp.get(), ident, sample_instance.get());
 	}
 
-	export inline auto load_audio_stream_f(ALLEGRO::FILE& fp, const char* ident, size_t buffer_count, std::uint32_t samples)
+	export inline auto load_audio_stream_f(ALLEGRO::FILE& fp, const char* ident, size_t buffer_count, std::uint32_t samples) -> ALLEGRO::AUDIO_STREAM
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::AUDIO_STREAM_DATA>(al_load_audio_stream_f(fp.get(), ident, buffer_count, samples));
+		return 
+		{
+			::al_load_audio_stream_f(fp.get(), ident, buffer_count, samples),
+#ifdef USE_UNIQUE_PTR		
+			{ true }
+#else
+			al_destroy_audio_stream
+#endif
+		};
 	}
 
 	export inline auto identify_sample_f(ALLEGRO::FILE& fp) -> const char*
@@ -813,7 +876,7 @@ namespace al
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_KCM_AUDIO_SRC)
 	export inline auto create_audio_recorder(size_t fragment_count, std::uint32_t samples, std::uint32_t freq, ALLEGRO::AUDIO_DEPTH depth, ALLEGRO::CHANNEL_CONF chan_conf) -> ALLEGRO::AUDIO_RECORDER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::AUDIO_RECORDER_DATA>(al_create_audio_recorder(fragment_count, samples, freq, depth, chan_conf));
+		return { al_create_audio_recorder(fragment_count, samples, freq, depth, chan_conf), { true } };
 	}
 
 	export inline auto start_audio_recorder(ALLEGRO::AUDIO_RECORDER& recorder) -> bool
@@ -833,7 +896,7 @@ namespace al
 
 	export inline auto get_audio_recorder_event_source(ALLEGRO::AUDIO_RECORDER& recorder) -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_audio_recorder_event_source(recorder.get()));
+		return { al_get_audio_recorder_event_source(recorder.get()), { false } };
 	}
 
 	export inline auto get_audio_recorder_event(ALLEGRO::EVENT& event) -> ALLEGRO::AUDIO_RECORDER_EVENT&

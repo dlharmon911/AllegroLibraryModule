@@ -17,7 +17,11 @@ namespace ALLEGRO
 		export using SYSTEM_DATA = typename ALLEGRO_SYSTEM;
 	}
 
-	export using SYSTEM = typename al::ptr<ALLEGRO::INTERNAL::SYSTEM_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using SYSTEM = al::unique_ptr<ALLEGRO::INTERNAL::SYSTEM_DATA, al::noop_deleter>;
+#else
+	export using SYSTEM = al::unique_ptr<ALLEGRO::INTERNAL::SYSTEM_DATA>;
+#endif
 
 	export constexpr std::int32_t SYSTEM_ID_UNKNOWN{ ALLEGRO_SYSTEM_ID_UNKNOWN };
 	export constexpr std::int32_t SYSTEM_ID_XGLX{ ALLEGRO_SYSTEM_ID_XGLX };
@@ -63,12 +67,30 @@ namespace al
 
 	export inline ALLEGRO::SYSTEM get_system_driver()
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::SYSTEM_DATA>(al_get_system_driver());
+		return 
+		{
+			::al_get_system_driver(),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::SYSTEM_DATA>
+#endif
+		};
 	}
 
 	export inline ALLEGRO::CONFIG get_system_config()
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::CONFIG_DATA>(al_get_system_config());
+		return 
+		{
+			::al_get_system_config(),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::CONFIG_DATA>
+#endif
+		};
 	}
 
 	export inline std::int32_t get_system_id()
@@ -78,7 +100,16 @@ namespace al
 
 	export inline auto get_standard_path(std::int32_t id) -> ALLEGRO::PATH
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::PATH_DATA>(al_get_standard_path(id));
+		return 
+		{
+			::al_get_standard_path(id),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::PATH_DATA>
+#endif
+		};
 	}
 
 	export inline void set_exe_name(const char* path)

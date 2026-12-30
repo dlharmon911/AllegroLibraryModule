@@ -13,8 +13,15 @@ namespace ALLEGRO
 		export using JOYSTICK_DATA = typename ALLEGRO_JOYSTICK;
 	}
 
-	export using JOYSTICK = typename al::ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA>;
-	export using CONST_JOYSTICK = typename al::ptr<const ALLEGRO::INTERNAL::JOYSTICK_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using JOYSTICK = al::unique_ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA, al_release_joystick>;
+	export using CONST_JOYSTICK = al::unique_ptr<const ALLEGRO::INTERNAL::JOYSTICK_DATA, al::noop_deleter>;
+#else
+	export using JOYSTICK = al::unique_ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA>;
+	export using CONST_JOYSTICK = al::unique_ptr<const ALLEGRO::INTERNAL::JOYSTICK_DATA>;
+#endif
+
+
 	export using JOYSTICK_STATE = typename ALLEGRO_JOYSTICK_STATE;
 
 	export constexpr std::int32_t JOYSTICK_FLAG_DIGITAL{ ALLEGRO_JOYFLAG_DIGITAL };
@@ -23,19 +30,6 @@ namespace ALLEGRO
 
 namespace al
 {
-
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::JOYSTICK_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::JOYSTICK_DATA* ptr) const noexcept
-		{
-			if (ptr)
-			{
-				al_release_joystick(ptr);
-			}
-		}
-	};
-
 	export inline auto install_joystick() -> bool
 	{
 		return al_install_joystick();
@@ -63,7 +57,16 @@ namespace al
 
 	export inline auto get_joystick(std::int32_t joynumber) -> ALLEGRO::JOYSTICK
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::JOYSTICK_DATA>(al_get_joystick(joynumber));
+		return
+		{
+			::al_get_joystick(joynumber),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::JOYSTICK_DATA>
+#endif
+		};
 	}
 
 	export inline auto get_joystick_active(ALLEGRO::JOYSTICK& joystick) -> bool
@@ -118,6 +121,14 @@ namespace al
 
 	export inline auto get_joystick_event_source() -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_joystick_event_source());
+		return
+		{
+			::al_get_joystick_event_source(),
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 }

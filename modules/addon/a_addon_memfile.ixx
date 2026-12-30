@@ -16,6 +16,14 @@ namespace al
 
 	export inline auto fopen(void* data, std::int64_t size, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_open_memfile(data, size, mode));
+		return 
+		{
+			al_open_memfile(data, size, mode),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_file
+#endif
+		};
 	}
 }

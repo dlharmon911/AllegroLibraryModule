@@ -13,12 +13,17 @@ namespace ALLEGRO
 		export using BITMAP_DATA = typename ALLEGRO_BITMAP;
 	}
 
-	export using BITMAP = typename al::ptr<ALLEGRO::INTERNAL::BITMAP_DATA>;
-	export using CONST_BITMAP = typename al::ptr<const ALLEGRO::INTERNAL::BITMAP_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using BITMAP = al::unique_ptr<ALLEGRO_BITMAP, al_destroy_bitmap>;
+	export using CONST_BITMAP = al::unique_ptr<const ALLEGRO_BITMAP, al::noop_deleter>;
+#else
+	export using BITMAP = std::shared_ptr<ALLEGRO_BITMAP>;
+	export using CONST_BITMAP = std::shared_ptr<const ALLEGRO_BITMAP>;
+#endif
 
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)
 	export using BITMAP_WRAP = typename ALLEGRO_BITMAP_WRAP;
-	export using  BITMAP_BLENDER = typename struct BITMAP_BLENDER_TAG
+	export using BITMAP_BLENDER = typename struct BITMAP_BLENDER_TAG
 	{
 		std::int32_t operation{ 0 };
 		std::int32_t source{ 0 };
@@ -53,15 +58,6 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_BITMAP>
-	{
-		void operator()(ALLEGRO_BITMAP* ptr) const noexcept
-		{
-			al_destroy_bitmap(ptr);
-		}
-	};
-
 #if defined(ALLEGRO_UNSTABLE) || defined(ALLEGRO_INTERNAL_UNSTABLE) || defined(ALLEGRO_SRC)
 	export inline auto get_new_bitmap_wrap(ALLEGRO::BITMAP_WRAP& u, ALLEGRO::BITMAP_WRAP& v) -> void
 	{
@@ -158,12 +154,30 @@ namespace al
 
 	export inline auto create_bitmap(std::int32_t width, std::int32_t height) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(::al_create_bitmap(width, height));
+		return 
+		{
+			::al_create_bitmap(width, height),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_bitmap
+#endif
+		};
 	}
 
 	export inline auto create_sub_bitmap(const ALLEGRO::BITMAP& parent, std::int32_t x, std::int32_t y, std::int32_t width, std::int32_t height) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(::al_create_sub_bitmap((parent.get()), x, y, width, height));
+		return 
+		{
+			::al_create_sub_bitmap((parent.get()), x, y, width, height),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_bitmap
+#endif
+	};
 	}
 
 	export inline auto reparent_sub_bitmap(const ALLEGRO::BITMAP& bitmap, ALLEGRO::BITMAP& parent, std::int32_t x, std::int32_t y, std::int32_t width, std::int32_t height) -> void
@@ -235,7 +249,17 @@ namespace al
 
 	export inline auto get_parent(const ALLEGRO::BITMAP& bitmap) -> ALLEGRO::BITMAP
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::BITMAP_DATA>(::al_get_parent_bitmap(bitmap.get()));
+		return
+		{
+			::al_get_parent_bitmap(bitmap.get()), 
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::BITMAP_DATA>
+#endif
+		};
+
 	}
 
 	export inline auto get_parent_bitmap_x(const ALLEGRO::BITMAP& parent) -> std::int32_t
@@ -255,7 +279,16 @@ namespace al
 
 	export inline auto clone_bitmap(const ALLEGRO::BITMAP& bitmap) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_clone_bitmap(bitmap.get()));
+		return 
+		{
+			::al_clone_bitmap(bitmap.get()),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_bitmap
+#endif
+		};
 	}
 
 	export inline auto convert_to_video_bitmap(const ALLEGRO::BITMAP& bitmap) -> void

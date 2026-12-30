@@ -38,7 +38,13 @@ namespace ALLEGRO
 		export using VIDEO_DATA = typename ALLEGRO_VIDEO;
 	}
 
-	export using VIDEO = typename al::ptr<ALLEGRO::INTERNAL::VIDEO_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using VIDEO = al::unique_ptr<ALLEGRO::INTERNAL::VIDEO_DATA, al_close_video>;
+	export using CONST_VIDEO = al::unique_ptr<const ALLEGRO::INTERNAL::VIDEO_DATA, al::noop_deleter>;
+#else
+	export using VIDEO = al::unique_ptr<ALLEGRO::INTERNAL::VIDEO_DATA>;
+	export using CONST_VIDEO = al::unique_ptr < const ALLEGRO::INTERNAL::VIDEO_DATA>;
+#endif
 
 	export using VIDEO_POSITION_TYPE = typename ALLEGRO_VIDEO_POSITION_TYPE;
 
@@ -52,18 +58,15 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::VIDEO_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::VIDEO_DATA* ptr) const noexcept
-		{
-			al_close_video(ptr);
-		}
-	};
-
 	export inline auto open_video(const char* filename) -> ALLEGRO::VIDEO
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::VIDEO_DATA>(al_open_video(filename));
+		return { al_open_video(filename),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_close_video
+#endif
+		};
 	}
 
 	export inline auto start_video(ALLEGRO::VIDEO& video, ALLEGRO::MIXER& mixer) -> void
@@ -78,7 +81,15 @@ namespace al
 
 	export inline auto get_video_event_source(ALLEGRO::VIDEO& video) -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_video_event_source(video.get()));
+		return 
+		{
+			::al_get_video_event_source(video.get()),
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_video_playing(ALLEGRO::VIDEO& video, bool playing) -> void
@@ -113,7 +124,15 @@ namespace al
 
 	export inline auto get_video_frame(ALLEGRO::VIDEO& video) -> ALLEGRO::BITMAP
 	{
-		return non_owning_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_get_video_frame(video.get()), noop_deleter{});
+		return 
+		{
+			::al_get_video_frame(video.get()),
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::BITMAP_DATA>
+#endif
+		};
 	}
 
 	export inline auto get_video_position(ALLEGRO::VIDEO& video, ALLEGRO::VIDEO_POSITION_TYPE which) -> double

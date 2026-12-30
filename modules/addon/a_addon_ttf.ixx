@@ -40,21 +40,47 @@ namespace al
 
 	export inline auto load_ttf_font(const char* filename, std::int32_t size, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font(filename, size, flags));
+		return 
+		{
+			::al_load_ttf_font(filename, size, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto load_ttf_font_f(ALLEGRO::FILE& file, const char* filename, std::int32_t size, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_f(file.get(), filename, size, flags));
+		return {::al_load_ttf_font_f(file.get(), filename, size, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto load_ttf_font_stretch(const char* filename, std::int32_t size_x, std::int32_t size_y, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_stretch(filename, size_x, size_y, flags));
+		return {al_load_ttf_font_stretch(filename, size_x, size_y, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 
 	export inline auto load_ttf_font_stretch_f(ALLEGRO::FILE& file, const char* filename, std::int32_t size_x, std::int32_t size_y, std::int32_t flags) -> ALLEGRO::FONT
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FONT_DATA>(al_load_ttf_font_stretch_f(file.get(), filename, size_x, size_y, flags));
+		return {al_load_ttf_font_stretch_f(file.get(), filename, size_x, size_y, flags),
+#ifdef USE_UNIQUE_PTR
+			 { true }
+#else
+			al_destroy_font
+#endif
+		};
 	}
 }

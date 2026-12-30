@@ -13,26 +13,32 @@ namespace ALLEGRO
 		export using CONFIG_DATA = typename ALLEGRO_CONFIG;
 	}
 
-	export using CONFIG = typename al::ptr<ALLEGRO::INTERNAL::CONFIG_DATA>;
-	export using CONST_CONFIG = typename al::ptr<const ALLEGRO::INTERNAL::CONFIG_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using CONFIG = al::unique_ptr<ALLEGRO::INTERNAL::CONFIG_DATA, al_destroy_config>;
+	export using CONST_CONFIG = al::unique_ptr<const ALLEGRO::INTERNAL::CONFIG_DATA, al::noop_deleter>;
+#else
+	export using CONFIG = al::unique_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>;
+	export using CONST_CONFIG = al::unique_ptr<const ALLEGRO::INTERNAL::CONFIG_DATA>;
+#endif
 	export using CONFIG_SECTION = typename ALLEGRO_CONFIG_SECTION;
 	export using CONFIG_ENTRY = typename ALLEGRO_CONFIG_ENTRY;
 }
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_CONFIG>
-	{
-		void operator()(ALLEGRO_CONFIG* ptr) const noexcept
-		{
-			al_destroy_config(ptr);
-		}
-	};
 
 	export inline auto create_config() -> ALLEGRO::CONFIG
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>(al_create_config());
+		return 
+		{
+			al_create_config(),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_config
+#endif
+		};
 	}
 
 	export inline auto add_config_section(ALLEGRO::CONFIG& config, const char* name) -> void
@@ -57,12 +63,30 @@ namespace al
 
 	export inline auto load_config_file(const char* filename) -> ALLEGRO::CONFIG
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>(al_load_config_file(filename));
+		return
+		{
+			al_load_config_file(filename),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_config
+#endif
+	};
 	}
 
 	export inline auto load_config_file_f(const ALLEGRO::FILE& file) -> ALLEGRO::CONFIG
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>(al_load_config_file_f(file.get()));
+		return 
+		{
+			al_load_config_file_f(file.get()),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_config
+#endif
+		};
 	}
 
 	export inline auto save_config_file(const char* filename, const ALLEGRO::CONST_CONFIG& config) -> bool
@@ -82,7 +106,16 @@ namespace al
 
 	export inline auto merge_config(const ALLEGRO::CONST_CONFIG& cfg1, const ALLEGRO::CONST_CONFIG& cfg2) -> ALLEGRO::CONFIG
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::CONFIG_DATA>(al_merge_config(cfg1.get(), cfg2.get()));
+		return 
+		{
+			al_merge_config(cfg1.get(), cfg2.get()),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_config
+#endif
+		};
 	}
 
 	export inline auto remove_config_section(ALLEGRO::CONFIG& config, const char* section) -> bool

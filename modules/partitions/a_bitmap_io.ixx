@@ -48,22 +48,38 @@ namespace al
 
 	export inline auto load_bitmap(const char* filename) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap(filename));
+#ifdef USE_UNIQUE_PTR
+		return { al_load_bitmap(filename), { true } };
+#else
+		return { al_load_bitmap(filename), al_destroy_bitmap };
+#endif
 	}
 
 	export inline auto load_bitmap_flags(const char* filename, std::int32_t flags) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_flags(filename, flags));
+#ifdef USE_UNIQUE_PTR
+		return { al_load_bitmap_flags(filename, flags), { true } };
+#else
+		return { al_load_bitmap_flags(filename, flags), al_destroy_bitmap };
+#endif
 	}
 
 	export inline auto load_bitmap_f(const ALLEGRO::FILE& file, const char* ident) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_f(file.get(), ident));
+#ifdef USE_UNIQUE_PTR
+		return { al_load_bitmap_f(file.get(), ident), { true } };
+#else
+		return { al_load_bitmap_f(file.get(), ident), al_destroy_bitmap };
+#endif
 	}
 
 	export inline auto load_bitmap_flags_f(const ALLEGRO::FILE& file, const char* ident, std::int32_t flags) -> ALLEGRO::BITMAP
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::BITMAP_DATA>(al_load_bitmap_flags_f(file.get(), ident, flags));
+#ifdef USE_UNIQUE_PTR
+		return { al_load_bitmap_flags_f(file.get(), ident, flags), { true } };
+#else
+		return { al_load_bitmap_flags_f(file.get(), ident, flags), al_destroy_bitmap };
+#endif
 	}
 
 	export inline auto save_bitmap(const char* filename, const ALLEGRO::BITMAP& bitmap) -> bool

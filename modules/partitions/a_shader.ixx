@@ -14,21 +14,26 @@ namespace ALLEGRO
 		export using SHADER_DATA = typename ALLEGRO_SHADER;
 	}
 
-	export using SHADER = typename al::ptr<ALLEGRO::INTERNAL::SHADER_DATA>;
-	export using CONST_SHADER = typename al::ptr<const ALLEGRO::INTERNAL::SHADER_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using SHADER = al::unique_ptr<ALLEGRO::INTERNAL::SHADER_DATA, al_destroy_shader>;
+	export using CONST_SHADER = al::unique_ptr<const ALLEGRO::INTERNAL::SHADER_DATA, al::noop_deleter>;
+#else
+	export using SHADER = al::unique_ptr < ALLEGRO::INTERNAL::SHADER_DATA>;
+	export using CONST_SHADER = al::unique_ptr < const ALLEGRO::INTERNAL::SHADER_DATA>;
+#endif
 
-	export constexpr const char* const SHADER_VAR_COLOR{ (const char*)ALLEGRO_SHADER_VAR_COLOR };
-	export constexpr const char* const SHADER_VAR_POS{ (const char*)ALLEGRO_SHADER_VAR_POS };
-	export constexpr const char* const SHADER_VAR_PROJVIEW_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_PROJVIEW_MATRIX };
-	export constexpr const char* const SHADER_VAR_TEX{ (const char*)ALLEGRO_SHADER_VAR_TEX };
-	export constexpr const char* const SHADER_VAR_TEXCOORD{ (const char*)ALLEGRO_SHADER_VAR_TEXCOORD };
-	export constexpr const char* const SHADER_VAR_TEX_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_TEX_MATRIX };
-	export constexpr const char* const SHADER_VAR_USER_ATTR{ (const char*)ALLEGRO_SHADER_VAR_USER_ATTR };
-	export constexpr const char* const SHADER_VAR_USE_TEX{ (const char*)ALLEGRO_SHADER_VAR_USE_TEX };
-	export constexpr const char* const SHADER_VAR_USE_TEX_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_USE_TEX_MATRIX };
-	export constexpr const char* const SHADER_VAR_ALPHA_TEST{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_TEST };
-	export constexpr const char* const SHADER_VAR_ALPHA_FUNCTION{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_FUNCTION };
-	export constexpr const char* const SHADER_VAR_ALPHA_TEST_VALUE{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_TEST_VALUE };
+	export inline const char* SHADER_VAR_COLOR{ (const char*)ALLEGRO_SHADER_VAR_COLOR };
+	export inline const char* SHADER_VAR_POS{ (const char*)ALLEGRO_SHADER_VAR_POS };
+	export inline const char* SHADER_VAR_PROJVIEW_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_PROJVIEW_MATRIX };
+	export inline const char* SHADER_VAR_TEX{ (const char*)ALLEGRO_SHADER_VAR_TEX };
+	export inline const char* SHADER_VAR_TEXCOORD{ (const char*)ALLEGRO_SHADER_VAR_TEXCOORD };
+	export inline const char* SHADER_VAR_TEX_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_TEX_MATRIX };
+	export inline const char* SHADER_VAR_USER_ATTR{ (const char*)ALLEGRO_SHADER_VAR_USER_ATTR };
+	export inline const char* SHADER_VAR_USE_TEX{ (const char*)ALLEGRO_SHADER_VAR_USE_TEX };
+	export inline const char* SHADER_VAR_USE_TEX_MATRIX{ (const char*)ALLEGRO_SHADER_VAR_USE_TEX_MATRIX };
+	export inline const char* SHADER_VAR_ALPHA_TEST{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_TEST };
+	export inline const char* SHADER_VAR_ALPHA_FUNCTION{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_FUNCTION };
+	export inline const char* SHADER_VAR_ALPHA_TEST_VALUE{ (const char*)ALLEGRO_SHADER_VAR_ALPHA_TEST_VALUE };
 
 	export using SHADER_TYPE = typename ALLEGRO_SHADER_TYPE;
 	export using SHADER_PLATFORM = typename ALLEGRO_SHADER_PLATFORM;
@@ -47,18 +52,18 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::SHADER_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::SHADER_DATA* ptr) const noexcept
-		{
-			al_destroy_shader(ptr);
-		}
-	};
-
 	export inline auto create_shader(std::int32_t platform) -> ALLEGRO::SHADER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::SHADER_DATA>(al_create_shader(static_cast<ALLEGRO_SHADER_PLATFORM>(platform)));
+		return 
+		{
+			al_create_shader(static_cast<ALLEGRO_SHADER_PLATFORM>(platform)),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_shader
+#endif
+		};
 	}
 
 	export inline auto attach_shader_source(ALLEGRO::SHADER& shader, std::int32_t type, const char* source) -> bool
@@ -95,7 +100,16 @@ namespace al
 
 	export inline auto get_current_shader() -> ALLEGRO::SHADER
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::SHADER_DATA>(al_get_current_shader());
+		return 
+		{ 
+			al_get_current_shader(), 
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::SHADER_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_shader_sampler(const char* name, ALLEGRO::BITMAP& bitmap, std::int32_t unit) -> bool

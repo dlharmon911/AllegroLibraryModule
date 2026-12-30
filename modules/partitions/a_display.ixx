@@ -15,8 +15,13 @@ namespace ALLEGRO
 		export using DISPLAY_DATA = typename ALLEGRO_DISPLAY;
 	}
 
-	export using DISPLAY = typename al::ptr<ALLEGRO::INTERNAL::DISPLAY_DATA>;
-	export using CONST_DISPLAY = typename al::ptr<const ALLEGRO::INTERNAL::DISPLAY_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using DISPLAY = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_DATA, al_destroy_display>;
+	export using CONST_DISPLAY = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_DATA, al::noop_deleter>;
+#else
+	export using DISPLAY = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_DATA>;
+	export using CONST_DISPLAY = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_DATA>;
+#endif
 
 	export constexpr std::int32_t DISPLAY_FLAG_WINDOWED{ ALLEGRO_WINDOWED };
 	export constexpr std::int32_t DISPLAY_FLAG_FULLSCREEN{ ALLEGRO_FULLSCREEN };
@@ -94,15 +99,6 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_DISPLAY>
-	{
-		void operator()(ALLEGRO_DISPLAY* ptr) const noexcept
-		{
-			al_destroy_display(ptr);
-		}
-	};
-
 	export inline constexpr auto get_display_max_title_size() -> size_t
 	{
 		return static_cast<size_t>(ALLEGRO_NEW_WINDOW_TITLE_MAX_SIZE);
@@ -180,12 +176,30 @@ namespace al
 
 	export inline auto create_display(std::int32_t width, std::int32_t height) -> ALLEGRO::DISPLAY
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::DISPLAY_DATA>(::al_create_display(width, height));
+		return 
+		{
+			::al_create_display(width, height),
+
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_display
+#endif
+		};
 	}
 
 	export inline auto get_current_display() -> ALLEGRO::DISPLAY
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::DISPLAY_DATA>(al_get_current_display());
+		return
+		{
+			al_get_current_display(),
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::DISPLAY_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_target_bitmap(const ALLEGRO::BITMAP& bitmap) -> void
@@ -200,12 +214,28 @@ namespace al
 
 	export inline auto get_backbuffer(const ALLEGRO::DISPLAY& display) -> ALLEGRO::BITMAP
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::BITMAP_DATA>(al_get_backbuffer(display.get()));
+		return 
+		{
+			::al_get_backbuffer(display.get()),
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::BITMAP_DATA>
+#endif
+		};
 	}
 
 	export inline auto get_target_bitmap() -> ALLEGRO::BITMAP
 	{
-		return wrap_non_owning<ALLEGRO::INTERNAL::BITMAP_DATA>(al_get_target_bitmap());
+		return { al_get_target_bitmap(),
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::BITMAP_DATA>
+#endif
+		};
 	}
 
 	export inline auto acknowledge_resize(const ALLEGRO::DISPLAY& display) -> bool
@@ -240,7 +270,16 @@ namespace al
 
 	export inline auto get_display_event_source(const ALLEGRO::DISPLAY& display) -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_display_event_source(display.get()));
+		return
+		{
+			al_get_display_event_source(display.get()),
+
+#ifdef USE_UNIQUE_PTR	
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 
 	export inline auto set_display_icon(const ALLEGRO::DISPLAY& display, const ALLEGRO::BITMAP& icon)

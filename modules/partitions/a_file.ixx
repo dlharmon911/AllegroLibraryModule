@@ -9,6 +9,11 @@ import :utf8;
 import :path;
 import :memory;
 
+export inline auto al_destroy_file(ALLEGRO_FILE* file) -> void
+{
+	al_fclose(file);
+}
+
 namespace ALLEGRO
 {
 	namespace INTERNAL
@@ -16,8 +21,13 @@ namespace ALLEGRO
 		export using FILE_DATA = typename ALLEGRO_FILE;
 	}
 
-	export using FILE = typename al::ptr<ALLEGRO::INTERNAL::FILE_DATA>;
-	export using CONST_FILE = typename al::ptr<const ALLEGRO::INTERNAL::FILE_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using FILE = al::unique_ptr<ALLEGRO::INTERNAL::FILE_DATA, al_destroy_file>;
+	export using CONST_FILE = al::unique_ptr<const ALLEGRO::INTERNAL::FILE_DATA, al::noop_deleter>;
+#else
+	export using FILE = al::unique_ptr<ALLEGRO::INTERNAL::FILE_DATA>;
+	export using CONST_FILE = al::unique_ptr<const ALLEGRO::INTERNAL::FILE_DATA>;
+#endif
 
 	export using FILE_INTERFACE = typename ALLEGRO_FILE_INTERFACE;
 	export using FILE_SEEK = typename ALLEGRO_SEEK;
@@ -29,28 +39,46 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO_FILE>
-	{
-		void operator()(ALLEGRO_FILE* ptr) const noexcept
-		{
-			al_fclose(ptr);
-		}
-	};
-
 	export inline auto fopen(const char* path, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen(path, mode));
+		return 
+		{
+			al_fopen(path, mode),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto fopen_interface(const ALLEGRO::FILE_INTERFACE& vtable, const char* path, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_interface(&vtable, path, mode));
+		return 
+		{
+			::al_fopen_interface(&vtable, path, mode),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto create_file_handle(const ALLEGRO::FILE_INTERFACE& vtable, void* userdata) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_create_file_handle(&vtable, userdata));
+		return 
+		{
+			::al_create_file_handle(&vtable, userdata),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto fread(const ALLEGRO::FILE& file, void* ptr, size_t size) -> size_t
@@ -165,7 +193,15 @@ namespace al
 
 	export inline auto fget_ustr(const ALLEGRO::FILE& file) -> ALLEGRO::USTRING
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::USTRING_DATA>(al_fget_ustr(file.get()));
+		return 
+		{
+			::al_fget_ustr(file.get()),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto fputs(const ALLEGRO::FILE& file, const char* p) -> std::int32_t
@@ -196,7 +232,16 @@ namespace al
 
 	export inline auto fopen_fd(std::int32_t fd, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_fd(fd, mode));
+		return 
+		{
+			::al_fopen_fd(fd, mode),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto make_temp_file(const char* filename_template, ALLEGRO::PATH& return_path) -> ALLEGRO::FILE
@@ -213,12 +258,30 @@ namespace al
 
 		ALLEGRO::INTERNAL::PATH_DATA* return_path_ptr{ return_path.get() };
 
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_make_temp_file(filename_template, &return_path_ptr));
+		return 
+		{
+			::al_make_temp_file(filename_template, &return_path_ptr),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto fopen_slice(const ALLEGRO::FILE& file, size_t initial_size, const char* mode) -> ALLEGRO::FILE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::FILE_DATA>(al_fopen_slice(file.get(), initial_size, mode));
+		return 
+		{
+			::al_fopen_slice(file.get(), initial_size, mode),
+
+#ifdef USE_UNIQUE_PTR
+		{ true }
+#else
+		al_destroy_file
+#endif
+		};
 	}
 
 	export inline auto get_new_file_interface() -> const ALLEGRO::FILE_INTERFACE&

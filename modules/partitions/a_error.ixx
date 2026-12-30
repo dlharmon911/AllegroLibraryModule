@@ -7,7 +7,7 @@ import :common;
 
 namespace ALLEGRO
 {
-	static auto do_assert(bool x) -> void
+	inline auto do_assert(bool x) -> void
 	{
 #ifdef _MSC_VER
 		__assume(x);

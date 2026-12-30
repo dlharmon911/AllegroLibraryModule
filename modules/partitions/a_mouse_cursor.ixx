@@ -14,8 +14,14 @@ namespace ALLEGRO
 		export using MOUSE_CURSOR_DATA = typename ALLEGRO_MOUSE_CURSOR;
 	}
 
-	export using MOUSE_CURSOR = al::ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
-	export using CONST_MOUSE_CURSOR = al::ptr<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using MOUSE_CURSOR = al::unique_ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al_destroy_mouse_cursor>;
+	export using CONST_MOUSE_CURSOR = al::unique_ptr<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA, al::noop_deleter>;
+#else
+	export using MOUSE_CURSOR = al::unique_ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
+	export using CONST_MOUSE_CURSOR = al::unique_ptr<const ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>;
+#endif
+
 	export using SYSTEM_MOUSE_CURSOR = ALLEGRO_SYSTEM_MOUSE_CURSOR;
 
 	export constexpr std::int32_t SYSTEM_MOUSE_CURSOR_NONE{ ALLEGRO_SYSTEM_MOUSE_CURSOR_NONE };
@@ -43,18 +49,17 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA* ptr) const noexcept
-		{
-			al_destroy_mouse_cursor(ptr);
-		}
-	};
-
 	export inline auto create_mouse_cursor(const ALLEGRO::BITMAP& sprite, std::int32_t focus_x, std::int32_t focus_y) -> ALLEGRO::MOUSE_CURSOR
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::MOUSE_CURSOR_DATA>(al_create_mouse_cursor(sprite.get(), focus_x, focus_y));
+		return 
+		{
+			al_create_mouse_cursor(sprite.get(), focus_x, focus_y),
+#ifdef USE_UNIQUE_PTR	
+			{ true }
+#else
+			al_destroy_mouse_cursor
+#endif
+		};
 	}
 
 	export inline auto set_mouse_cursor(const ALLEGRO::DISPLAY& display, const ALLEGRO::MOUSE_CURSOR& cursor) -> bool

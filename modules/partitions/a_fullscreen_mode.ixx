@@ -5,6 +5,12 @@ import std;
 import :common;
 import :memory;
 
+
+export auto al_destroy_display_mode(ALLEGRO_DISPLAY_MODE* ptr) -> void
+{
+	delete ptr;
+}
+
 namespace ALLEGRO
 {
 	namespace INTERNAL
@@ -12,8 +18,13 @@ namespace ALLEGRO
 		export using DISPLAY_MODE_DATA = ALLEGRO_DISPLAY_MODE;
 	}
 
-	export using DISPLAY_MODE = al::ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
-	export using CONST_DISPLAY_MODE = al::ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using DISPLAY_MODE = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al_destroy_display_mode>;
+	export using CONST_DISPLAY_MODE = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA, al::noop_deleter>;
+#else
+	export using DISPLAY_MODE = al::unique_ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+	export using CONST_DISPLAY_MODE = al::unique_ptr<const ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>;
+#endif
 }
 
 namespace al
@@ -23,18 +34,15 @@ namespace al
 		return new ALLEGRO::INTERNAL::DISPLAY_MODE_DATA();
 	}
 
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::DISPLAY_MODE_DATA* ptr) const noexcept
-		{
-			delete ptr;
-		}
-	};
-
 	export inline auto get_display_mode(std::int32_t index) -> ALLEGRO::DISPLAY_MODE
 	{
-		ALLEGRO::DISPLAY_MODE rv = al::ptr<ALLEGRO::INTERNAL::DISPLAY_MODE_DATA>(create_display_mode());
+		ALLEGRO::DISPLAY_MODE rv{ create_display_mode(),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_display_mode
+#endif
+		};
 
 		if (rv)
 		{

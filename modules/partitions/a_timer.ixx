@@ -13,8 +13,14 @@ namespace ALLEGRO
 		export using TIMER_DATA = ALLEGRO_TIMER;
 	}
 
-	export using TIMER = al::ptr<ALLEGRO::INTERNAL::TIMER_DATA>;
-	export using CONST_TIMER = al::ptr<const ALLEGRO::INTERNAL::TIMER_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using TIMER = al::unique_ptr<ALLEGRO::INTERNAL::TIMER_DATA, al_destroy_timer>;
+	export using CONST_TIMER = al::unique_ptr<const ALLEGRO::INTERNAL::TIMER_DATA, al::noop_deleter>;
+#else
+	export using TIMER = al::unique_ptr<ALLEGRO::INTERNAL::TIMER_DATA>;
+	export using CONST_TIMER = al::unique_ptr<const ALLEGRO::INTERNAL::TIMER_DATA>;
+#endif
+
 }
 
 namespace al
@@ -24,18 +30,17 @@ namespace al
 	export constexpr auto bps_to_secs(double x) -> double { return (1.0 / (x)); }
 	export constexpr auto bpm_to_secs(double x) -> double { return (60.0 / (x)); }
 
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::TIMER_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::TIMER_DATA* ptr) const noexcept
-		{
-			al_destroy_timer(ptr);
-		}
-	};
-
 	export inline auto create_timer(double seconds) -> ALLEGRO::TIMER
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::TIMER_DATA>(::al_create_timer(seconds));
+		return 
+		{
+			::al_create_timer(seconds),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_timer
+#endif
+		};
 	}
 
 	export inline auto start_timer(ALLEGRO::TIMER& timer) -> void
@@ -85,6 +90,15 @@ namespace al
 
 	export inline auto get_timer_event_source(ALLEGRO::TIMER& timer) -> ALLEGRO::EVENT_SOURCE
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>(al_get_timer_event_source(timer.get()));
+		return 
+		{ 
+			al_get_timer_event_source(timer.get()),
+
+#ifdef USE_UNIQUE_PTR
+			{ false }
+#else
+			al::noop_deleter<ALLEGRO::INTERNAL::EVENT_SOURCE_DATA>
+#endif
+		};
 	}
 }

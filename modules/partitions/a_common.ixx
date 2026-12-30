@@ -10,8 +10,8 @@ namespace ALLEGRO
 	export constexpr std::uint8_t WIP_VERSION{ ALLEGRO_WIP_VERSION };
 	export constexpr std::uint8_t UNSTABLE_BIT{ ALLEGRO_UNSTABLE_BIT };
 	export constexpr std::uint8_t RELEASE_NUMBER{ ALLEGRO_RELEASE_NUMBER };
-	export constexpr const char* const VERSION_STR{ (const char*)ALLEGRO_VERSION_STR };
-	export constexpr const char* const DATE_STR{ (const char*)ALLEGRO_DATE_STR };
+	export constexpr const char* VERSION_STR{ (const char*)ALLEGRO_VERSION_STR };
+	export constexpr const char* DATE_STR{ (const char*)ALLEGRO_DATE_STR };
 	export constexpr std::int32_t DATE{ ALLEGRO_DATE };
 	export constexpr std::int32_t VERSION_INT{ ALLEGRO_VERSION_INT };
 	export constexpr std::int32_t FILE_EOF{ -1 };
@@ -19,38 +19,40 @@ namespace ALLEGRO
 
 namespace al
 {
-	export template <typename T>
-	struct ptr_deleter;
-
-	export struct noop_deleter
+	export struct owning_ptr_tag
 	{
-		template <typename T>
-		void operator()(T*) const noexcept {}
+		bool owning = true;
 	};
 
 	export template <typename T>
-	using ptr = std::shared_ptr<T>;
-
-	export template <typename T>
-	using non_owning_ptr = std::shared_ptr<T>;
-
-	export template <typename T>
-	ptr<T> wrap_ptr(T* raw_ptr)
+		auto noop_deleter(T*) -> void
 	{
-		return std::shared_ptr<T>(raw_ptr, ptr_deleter<T>{});
+		// No operation deleter for non-owning pointers
 	}
 
-	export template  <typename T, typename... Args>
-	ptr<T> make_ptr(Args&&... args) noexcept
+	export template <typename T, void (*DestroyFn)(T*)>
+	struct object_deleter : owning_ptr_tag
 	{
-		return std::make_shared<T>(std::forward<Args>(args)...);
-	}
+		void operator()(T* ptr) const
+		{
+			if (owning && ptr)
+			{
+				DestroyFn(ptr);
+			}
+		}
+	};
+
+#ifdef USE_UNIQUE_PTR
+
+	export template <typename T, void (*DestroyFn)(T*)>
+	using unique_ptr = std::unique_ptr<T, object_deleter<T, DestroyFn>>;
+
+#else
 
 	export template <typename T>
-	non_owning_ptr<T> wrap_non_owning(T* raw_ptr)
-	{
-		return raw_ptr ? std::shared_ptr<T>(raw_ptr, noop_deleter{}) : nullptr;
-	}
+	using unique_ptr = std::shared_ptr<T>;
+
+#endif
 
 	export constexpr auto generate_id(std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint32_t d) -> std::uint32_t
 	{

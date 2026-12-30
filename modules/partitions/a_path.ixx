@@ -13,8 +13,13 @@ namespace ALLEGRO
 		export using PATH_DATA = ALLEGRO_PATH;
 	}
 
-	export using PATH = al::ptr<ALLEGRO::INTERNAL::PATH_DATA>;
-	export using CONST_PATH = al::ptr<const ALLEGRO::INTERNAL::PATH_DATA>;
+#ifdef USE_UNIQUE_PTR
+	export using PATH = al::unique_ptr<ALLEGRO::INTERNAL::PATH_DATA, al_destroy_path>;
+	export using CONST_PATH = al::unique_ptr<const ALLEGRO::INTERNAL::PATH_DATA, al::noop_deleter>;
+#else
+	export using PATH = al::unique_ptr<ALLEGRO::INTERNAL::PATH_DATA>;
+	export using CONST_PATH = al::unique_ptr < const ALLEGRO::INTERNAL::PATH_DATA>;
+#endif
 
 	export inline constexpr char NATIVE_PATH_SEP = ALLEGRO_NATIVE_PATH_SEP;
 	export inline constexpr char NATIVE_DRIVE_SEP = ALLEGRO_NATIVE_DRIVE_SEP;
@@ -22,28 +27,42 @@ namespace ALLEGRO
 
 namespace al
 {
-	template <>
-	struct ptr_deleter<ALLEGRO::INTERNAL::PATH_DATA>
-	{
-		void operator()(ALLEGRO::INTERNAL::PATH_DATA* ptr) const noexcept
-		{
-			al_destroy_path(ptr);
-		}
-	};
-
 	export inline auto create_path(const char* str) -> ALLEGRO::PATH
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::PATH_DATA>(al_create_path(str));
+		return { ::al_create_path(str),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_path
+#endif
+		};
 	}
 
 	export inline auto create_path_for_directory(const char* str) -> ALLEGRO::PATH
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::PATH_DATA>(al_create_path_for_directory(str));
+		return
+		{
+			::al_create_path_for_directory(str),
+
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_path
+#endif
+		};
 	}
 
 	export inline auto clone_path(const ALLEGRO::PATH& path) -> ALLEGRO::PATH
 	{
-		return wrap_ptr<ALLEGRO::INTERNAL::PATH_DATA>(al_clone_path(path.get()));
+		return 
+		{
+			al_clone_path(path.get()),
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_destroy_path
+#endif
+		};
 	}
 
 	export inline auto get_path_num_components(const ALLEGRO::PATH& path) -> std::int32_t
@@ -103,7 +122,16 @@ namespace al
 
 	export inline auto path_ustr(const ALLEGRO::PATH& path, char delim) -> ALLEGRO::USTRING
 	{
-		return ALLEGRO::USTRING(al_ustr_dup(al_path_ustr(path.get(), delim)), al_ustr_free);
+		return 
+		{
+			::al_ustr_dup(al_path_ustr(path.get(), delim)),
+
+#ifdef USE_UNIQUE_PTR
+			{ true }
+#else
+			al_ustr_free
+#endif
+		};
 	}
 
 	export inline auto set_path_drive(ALLEGRO::PATH& path, const char* drive) -> void
